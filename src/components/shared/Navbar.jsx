@@ -5,8 +5,10 @@ import Logo from "./Logo";
 const Navbar = () => {
   const links = [
     { label: "Home", path: "/" },
-    { label: "Services", path: "/services" },
-    { label: "Gallery", path: "/gallery" },
+    { label: "About", path: "/about" },
+    { label: "Reservation", path: "/reservation" },
+    { label: "Local Attraction", path: "/local-attraction" },
+    { label: "Contact", path: "/contact" },
   ];
   const [isOpen, setIsOpen] = useState(false);
   const drawerRef = useRef(null);
