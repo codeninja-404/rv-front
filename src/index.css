@@ -1,0 +1,19 @@
+@import url("https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&family=Yeseva+One&display=swap");
+@import "tailwindcss";
+@theme {
+  --font-jost: "Jost", sans-serif;
+  --font-yeseva-one: "Yeseva One", cursive;
+}
+.clip-path-hero {
+  clip-path: polygon(0 0, 100% 0, 70% 100%, 0 100%);
+}
+/* src/index.css */
+body {
+  font-family: var(--font-jost); /* Apply Jost globally */
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-yeseva-one); /* Apply Yeseva One to headers */
+}
