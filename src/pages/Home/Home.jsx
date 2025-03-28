@@ -5,6 +5,8 @@ import SearchSection from "../../components/shared/SearchSection";
 import RVActivities from "./components/RVActivities";
 import ReviewSlider from "./components/ReviewSlider";
 import SubscribeSection from "./components/SubscribeSection";
+import LocalAttractionSlider from "./components/LocalAttractionSlider";
+import MapSection from "./components/MapSection";
 
 const Home = () => {
   return (
@@ -12,8 +14,10 @@ const Home = () => {
       <Hero />
       <Features />
       <SearchSection />
+      <MapSection />
       <RVActivities />
-      <ReviewSlider />
+
+      <LocalAttractionSlider />
       <SubscribeSection />
     </div>
   );

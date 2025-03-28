@@ -1,3 +1,74 @@
+// import React from "react";
+// import { Input, Select } from "antd";
+// import { FaMapMarkerAlt, FaCalendarAlt, FaArrowRight } from "react-icons/fa";
+
+// const { Option } = Select;
+
+// const SearchSection = () => {
+//   return (
+//     <div
+//       className="relative w-full h-[400px] bg-cover bg-center flex items-center justify-center"
+//       style={{
+//         backgroundImage: 'url("searchimg.png")', // Replace with your image URL
+//       }}
+//     >
+//       {/* Overlay for better text readability */}
+//       <div className="absolute inset-0 bg-black opacity-40"></div>
+
+//       {/* Content */}
+//       <div className="relative z-10 text-center text-white px-4">
+//         {/* Heading */}
+//         <h2 className="text-2xl md:text-4xl font-bold mb-6 md:mb-8">
+//           Inspired by RoverPass & Firefly Reservations
+//         </h2>
+
+//         {/* Search Bar */}
+//         <div className="flex flex-col md:flex-row items-center gap-3 max-w-5xl mx-auto">
+//           {/* Search Input */}
+//           <Input
+//             placeholder="Where do you want to go?"
+//             className="w-full h-12 rounded text-black"
+//             style={{ padding: "0 16px" }}
+//           />
+
+//           {/* Dropdown 1: Map */}
+//           <Select
+//             defaultValue="Lakeside Haven"
+//             className="w-full"
+//             suffixIcon={<FaMapMarkerAlt className="text-gray-500" />}
+//             dropdownStyle={{ minWidth: "200px" }}
+//             style={{ height: "48px" }} // Increase height to match h-12 (48px)
+//             popupClassName="sharp-dropdown" // For dropdown menu styling
+//             getPopupContainer={(trigger) => trigger.parentNode} // Ensure dropdown renders in the correct position
+//           >
+//             <Option value="Lakeside Haven">Lakeside Haven</Option>
+//           </Select>
+
+//           {/* Dropdown 2: Calendar */}
+//           <Select
+//             defaultValue="Pine Retreat"
+//             className="w-full"
+//             suffixIcon={<FaCalendarAlt className="text-gray-500" />}
+//             dropdownStyle={{ minWidth: "200px" }}
+//             style={{ height: "48px" }} // Increase height to match h-12 (48px)
+//             popupClassName="sharp-dropdown" // For dropdown menu styling
+//             getPopupContainer={(trigger) => trigger.parentNode} // Ensure dropdown renders in the correct position
+//           >
+//             <Option value="Pine Retreat">Pine Retreat</Option>
+//           </Select>
+
+//           {/* Book Your Spot Button */}
+//           <button className="w-full bg-yellow-500 text-white px-6 py-3 flex items-center justify-center gap-2 hover:bg-yellow-600 h-12">
+//             Book Your Spot <FaArrowRight />
+//           </button>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default SearchSection;
+
 import React from "react";
 import { Input, Select } from "antd";
 import { FaMapMarkerAlt, FaCalendarAlt, FaArrowRight } from "react-icons/fa";
@@ -5,61 +76,85 @@ import { FaMapMarkerAlt, FaCalendarAlt, FaArrowRight } from "react-icons/fa";
 const { Option } = Select;
 
 const SearchSection = () => {
+  const locations = [
+    { value: "lakeside-haven", label: "Lakeside Haven" },
+    { value: "mountain-view", label: "Mountain View" },
+    { value: "forest-glade", label: "Forest Glade" },
+    { value: "desert-oasis", label: "Desert Oasis" },
+  ];
+
+  const dates = [
+    { value: "this-weekend", label: "This Weekend" },
+    { value: "next-week", label: "Next Week" },
+    { value: "this-month", label: "This Month" },
+    { value: "custom", label: "Custom Date" },
+  ];
+
   return (
     <div
-      className="relative w-full h-[400px] bg-cover bg-center flex items-center justify-center"
+      className="relative w-full h-[450px] bg-cover bg-center flex items-center justify-center"
       style={{
-        backgroundImage: 'url("searchimg.png")', // Replace with your image URL
+        backgroundImage:
+          'url("https://images.unsplash.com/photo-1504851149312-7a075b496cc7?auto=format&fit=crop&w=1920&q=80")',
       }}
     >
-      {/* Overlay for better text readability */}
-      <div className="absolute inset-0 bg-black opacity-40"></div>
+      {/* Gradient Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/70"></div>
 
       {/* Content */}
-      <div className="relative z-10 text-center text-white px-4">
+      <div className="relative z-10 text-center text-white px-4 md:px-8">
         {/* Heading */}
-        <h2 className="text-2xl md:text-4xl font-bold mb-6 md:mb-8">
-          Inspired by RoverPass & Firefly Reservations
+        <h2 className="text-3xl md:text-5xl font-serif font-bold mb-8 md:mb-12 drop-shadow-lg">
+          Discover Your Next Adventure
         </h2>
 
         {/* Search Bar */}
-        <div className="flex flex-col md:flex-row items-center gap-3 max-w-5xl mx-auto">
+        <div className="flex flex-col md:flex-row items-center gap-4 max-w-6xl mx-auto bg-white/10 backdrop-blur-md p-4 shadow-lg">
           {/* Search Input */}
           <Input
-            placeholder="Where do you want to go?"
-            className="w-full h-12 rounded text-black"
-            style={{ padding: "0 16px" }}
+            placeholder="Search destinations..."
+            className="w-full h-12 !rounded-none text-black text-base"
+            style={{ padding: "0 20px" }}
+            prefix={<FaMapMarkerAlt className="text-gray-400" />}
           />
 
-          {/* Dropdown 1: Map */}
+          {/* Location Dropdown */}
           <Select
-            defaultValue="Lakeside Haven"
-            className="w-full"
+            defaultValue="lakeside-haven"
+            className="w-full text-black"
             suffixIcon={<FaMapMarkerAlt className="text-gray-500" />}
-            dropdownStyle={{ minWidth: "200px" }}
-            style={{ height: "48px" }} // Increase height to match h-12 (48px)
-            popupClassName="sharp-dropdown" // For dropdown menu styling
-            getPopupContainer={(trigger) => trigger.parentNode} // Ensure dropdown renders in the correct position
+            dropdownStyle={{ minWidth: "250px", borderRadius: "8px" }}
+            style={{ height: "56px" }}
+            popupClassName="sharp-dropdown"
+            getPopupContainer={(trigger) => trigger.parentNode}
           >
-            <Option value="Lakeside Haven">Lakeside Haven</Option>
+            {locations.map((location) => (
+              <Option key={location.value} value={location.value}>
+                {location.label}
+              </Option>
+            ))}
           </Select>
 
-          {/* Dropdown 2: Calendar */}
+          {/* Date Dropdown */}
           <Select
-            defaultValue="Pine Retreat"
-            className="w-full"
+            defaultValue="this-weekend"
+            className="w-full text-black"
             suffixIcon={<FaCalendarAlt className="text-gray-500" />}
-            dropdownStyle={{ minWidth: "200px" }}
-            style={{ height: "48px" }} // Increase height to match h-12 (48px)
-            popupClassName="sharp-dropdown" // For dropdown menu styling
-            getPopupContainer={(trigger) => trigger.parentNode} // Ensure dropdown renders in the correct position
+            dropdownStyle={{ minWidth: "250px", borderRadius: "8px" }}
+            style={{ height: "56px" }}
+            popupClassName="sharp-dropdown"
+            getPopupContainer={(trigger) => trigger.parentNode}
           >
-            <Option value="Pine Retreat">Pine Retreat</Option>
+            {dates.map((date) => (
+              <Option key={date.value} value={date.value}>
+                {date.label}
+              </Option>
+            ))}
           </Select>
 
-          {/* Book Your Spot Button */}
-          <button className="w-full bg-yellow-500 text-white px-6 py-3 flex items-center justify-center gap-2 hover:bg-yellow-600 h-12">
-            Book Your Spot <FaArrowRight />
+          {/* Book Button */}
+          <button className="w-full text-nowrap bg-yellow-500 text-white px-6 py-3  flex items-center gap-2 hover:bg-yellow-600 md:w-auto justify-center transition-colors duration-300 h-12 text-base font-medium">
+            Find Your Spot <FaArrowRight />
           </button>
         </div>
       </div>
