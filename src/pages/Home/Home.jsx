@@ -3,11 +3,11 @@ import Hero from "./components/Hero";
 import Features from "./components/Features";
 import SearchSection from "../../components/shared/SearchSection";
 import RVActivities from "./components/RVActivities";
-import ReviewSlider from "./components/ReviewSlider";
 
 import LocalAttractionSlider from "./components/LocalAttractionSlider";
-import MapSection from "./components/MapSection";
+
 import SubscribeSection from "../../components/shared/SubscribeSection";
+import MapSection from "../../components/shared/MapSection";
 
 const Home = () => {
   return (
