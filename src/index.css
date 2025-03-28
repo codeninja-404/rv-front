@@ -21,19 +21,26 @@ h3 {
 .ant-input {
   @apply rounded-none;
 }
-.ant-select {
+/* Common styles for Select and DatePicker */
+.ant-select,
+.ant-picker {
   height: 48px !important;
 }
-.ant-select-selector {
+
+.ant-select-selector,
+.ant-picker {
   height: 48px !important;
   border-radius: 0 !important; /* Sharp corners */
   display: flex;
   align-items: center;
   padding: 0 16px !important;
 }
-.ant-select-selection-item {
+
+.ant-select-selection-item,
+.ant-picker-input input {
   line-height: 48px !important;
 }
+
 .sharp-dropdown .ant-select-dropdown {
   border-radius: 0 !important; /* Sharp corners for dropdown menu */
 }
