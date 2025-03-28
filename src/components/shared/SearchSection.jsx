@@ -70,12 +70,13 @@
 // export default SearchSection;
 
 import React from "react";
-import { Input, Select } from "antd";
+import { Breadcrumb, Input, Select } from "antd";
 import { FaMapMarkerAlt, FaCalendarAlt, FaArrowRight } from "react-icons/fa";
+import { Link } from "react-router-dom";
 
 const { Option } = Select;
 
-const SearchSection = () => {
+const SearchSection = ({ contact = false }) => {
   const locations = [
     { value: "lakeside-haven", label: "Lakeside Haven" },
     { value: "mountain-view", label: "Mountain View" },
@@ -104,59 +105,87 @@ const SearchSection = () => {
       {/* Content */}
       <div className="relative z-10 text-center text-white px-4 md:px-8">
         {/* Heading */}
-        <h2 className="text-3xl md:text-5xl font-serif font-bold mb-8 md:mb-12 drop-shadow-lg">
-          Discover Your Next Adventure
-        </h2>
+        {contact ? (
+          <h2 className="text-3xl md:text-5xl font-serif font-bold mb-8 md:mb-12 drop-shadow-lg">
+            Contact
+          </h2>
+        ) : (
+          <h2 className="text-3xl md:text-5xl font-serif font-bold mb-8 md:mb-12 drop-shadow-lg">
+            Discover Your Next Adventure
+          </h2>
+        )}
 
         {/* Search Bar */}
-        <div className="flex flex-col md:flex-row items-center gap-4 max-w-6xl mx-auto bg-white/10 backdrop-blur-md p-4 shadow-lg">
-          {/* Search Input */}
-          <Input
-            placeholder="Search destinations..."
-            className="w-full h-12 !rounded-none text-black text-base"
-            style={{ padding: "0 20px" }}
-            prefix={<FaMapMarkerAlt className="text-gray-400" />}
-          />
+        {contact ? (
+          <div className="flex flex-col md:flex-row items-center gap-4 max-w-6xl mx-auto bg-white/10 backdrop-blur-md p-4 shadow-lg">
+            <div className="bg-gray-100 py-3 px-6">
+              <div className="max-w-7xl mx-auto">
+                <Breadcrumb separator="|">
+                  <Breadcrumb.Item>
+                    <Link
+                      to="/"
+                      className="text-gray-600 hover:text-yellow-500"
+                    >
+                      Home
+                    </Link>
+                  </Breadcrumb.Item>
+                  <Breadcrumb.Item>
+                    <span className="text-yellow-500">Contact</span>
+                  </Breadcrumb.Item>
+                </Breadcrumb>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col md:flex-row items-center gap-4 max-w-6xl mx-auto bg-white/10 backdrop-blur-md p-4 shadow-lg">
+            {/* Search Input */}
+            <Input
+              placeholder="Search destinations..."
+              className="w-full h-12 !rounded-none text-black text-base"
+              style={{ padding: "0 20px" }}
+              prefix={<FaMapMarkerAlt className="text-gray-400" />}
+            />
 
-          {/* Location Dropdown */}
-          <Select
-            defaultValue="lakeside-haven"
-            className="w-full text-black"
-            suffixIcon={<FaMapMarkerAlt className="text-gray-500" />}
-            dropdownStyle={{ minWidth: "250px", borderRadius: "8px" }}
-            style={{ height: "56px" }}
-            popupClassName="sharp-dropdown"
-            getPopupContainer={(trigger) => trigger.parentNode}
-          >
-            {locations.map((location) => (
-              <Option key={location.value} value={location.value}>
-                {location.label}
-              </Option>
-            ))}
-          </Select>
+            {/* Location Dropdown */}
+            <Select
+              defaultValue="lakeside-haven"
+              className="w-full text-black"
+              suffixIcon={<FaMapMarkerAlt className="text-gray-500" />}
+              dropdownStyle={{ minWidth: "250px", borderRadius: "8px" }}
+              style={{ height: "56px" }}
+              popupClassName="sharp-dropdown"
+              getPopupContainer={(trigger) => trigger.parentNode}
+            >
+              {locations.map((location) => (
+                <Option key={location.value} value={location.value}>
+                  {location.label}
+                </Option>
+              ))}
+            </Select>
 
-          {/* Date Dropdown */}
-          <Select
-            defaultValue="this-weekend"
-            className="w-full text-black"
-            suffixIcon={<FaCalendarAlt className="text-gray-500" />}
-            dropdownStyle={{ minWidth: "250px", borderRadius: "8px" }}
-            style={{ height: "56px" }}
-            popupClassName="sharp-dropdown"
-            getPopupContainer={(trigger) => trigger.parentNode}
-          >
-            {dates.map((date) => (
-              <Option key={date.value} value={date.value}>
-                {date.label}
-              </Option>
-            ))}
-          </Select>
+            {/* Date Dropdown */}
+            <Select
+              defaultValue="this-weekend"
+              className="w-full text-black"
+              suffixIcon={<FaCalendarAlt className="text-gray-500" />}
+              dropdownStyle={{ minWidth: "250px", borderRadius: "8px" }}
+              style={{ height: "56px" }}
+              popupClassName="sharp-dropdown"
+              getPopupContainer={(trigger) => trigger.parentNode}
+            >
+              {dates.map((date) => (
+                <Option key={date.value} value={date.value}>
+                  {date.label}
+                </Option>
+              ))}
+            </Select>
 
-          {/* Book Button */}
-          <button className="w-full text-nowrap bg-yellow-500 text-white px-6 py-3  flex items-center gap-2 hover:bg-yellow-600 md:w-auto justify-center transition-colors duration-300 h-12 text-base font-medium">
-            Find Your Spot <FaArrowRight />
-          </button>
-        </div>
+            {/* Book Button */}
+            <button className="w-full text-nowrap bg-yellow-500 text-white px-6 py-3  flex items-center gap-2 hover:bg-yellow-600 md:w-auto justify-center transition-colors duration-300 h-12 text-base font-medium">
+              Find Your Spot <FaArrowRight />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

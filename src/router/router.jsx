@@ -4,6 +4,7 @@ import Home from "../pages/Home/Home";
 import ErrorPage from "../pages/ErrorPage/ErrorPage";
 import ReservationPage from "../pages/Reservation/ReservationPage";
 import AttractionPage from "../pages/Attractions/AttractionPage";
+import ContactPage from "../pages/Contact/ContactPage";
 
 export const router = createBrowserRouter([
   {
@@ -16,6 +17,7 @@ export const router = createBrowserRouter([
       { path: "/reservation", element: <ReservationPage /> },
       // // { path: "/service", element: <Service /> },
       { path: "/attraction", element: <AttractionPage /> },
+      { path: "/contact", element: <ContactPage /> },
     ],
   },
 ]);
