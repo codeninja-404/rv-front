@@ -7,7 +7,7 @@ const Navbar = () => {
     { label: "Home", path: "/" },
     { label: "About", path: "/about" },
     { label: "Reservation", path: "/reservation" },
-    { label: "Local Attraction", path: "/local-attraction" },
+    { label: "Local Attraction", path: "/attraction" },
     { label: "Contact", path: "/contact" },
   ];
   const [isOpen, setIsOpen] = useState(false);
