@@ -41,7 +41,7 @@ const Navbar = () => {
   }, [isOpen]);
 
   return (
-    <nav className="sticky top-0 bg-white shadow-md z-50">
+    <nav className="sticky top-0  bg-black/30 backdrop-blur-lg shadow-md z-50">
       <div className="max-w-7xl mx-auto px-4 py-1 flex justify-between items-center">
         {/* Logo */}
         <div className="w-16 h-16  flex items-center justify-center rounded-full">
@@ -58,7 +58,7 @@ const Navbar = () => {
                 className={({ isActive }) =>
                   isActive
                     ? "text-yellow-500 font-semibold"
-                    : "text-black hover:text-yellow-500"
+                    : "text-white hover:text-yellow-500"
                 }
               >
                 {link.label}
@@ -77,7 +77,7 @@ const Navbar = () => {
         <div className="md:hidden">
           <button
             onClick={toggleDrawer}
-            className="text-black focus:outline-none"
+            className="text-white focus:outline-none"
           >
             <svg
               className="w-6 h-6"
@@ -112,9 +112,9 @@ const Navbar = () => {
         {/* Drawer Content */}
         <div
           ref={drawerRef}
-          className="relative w-full bg-white h-full p-3.5 flex flex-col items-start space-y-6"
+          className="relative w-full bg-white  h-screen p-1 px-4 flex flex-col items-start space-y-6"
         >
-          <div className="flex justify-between items-center w-full">
+          <div className="flex justify-between items-center w-full ">
             <div className="w-16 h-16  flex items-center justify-center rounded-full">
               <Logo />
             </div>
@@ -155,7 +155,7 @@ const Navbar = () => {
           <NavLink
             to="/book-now"
             onClick={closeDrawer}
-            className="bg-yellow-500 text-white px-4 py-2  hover:bg-yellow-600"
+            className="bg-yellow-500 text-black px-4 py-2  hover:bg-yellow-600"
           >
             Book Now
           </NavLink>
