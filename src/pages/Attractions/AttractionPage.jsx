@@ -9,7 +9,7 @@ const AttractionPage = () => {
   return (
     <div>
       <SearchSection />
-      <MapSection />
+      {/* <MapSection /> */}
       <OutdoorActivities />
 
       <SubscribeSection />

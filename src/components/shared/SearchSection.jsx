@@ -686,20 +686,20 @@ const SearchSection = ({ contact = false }) => {
 
   return (
     <div
-      className={` z-50 w-full py-4 shadow-lg bg-cover bg-center`}
+      className={` z-50 w-full py-4  bg-cover bg-center`}
       style={{
         backgroundImage:
           'url("https://images.unsplash.com/photo-1515876305430-f06edab8282a?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D")',
       }}
     >
       {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/70"></div>
+      {/* <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/70"></div> */}
 
       {/* Content */}
       <div className="relative z-10 px-4 md:px-8 max-w-[1330px] mx-auto">
         {contact ? (
           /* Contact Page Breadcrumb */
-          <div className="flex flex-col md:flex-row items-start gap-4 max-w-6xl mx-auto bg-white/10 backdrop-blur-lg p-4 shadow-xl border border-white/20">
+          <div className="flex flex-col md:flex-row items-start gap-4 max-w-7xl mx-auto bg-white/10 backdrop-blur-lg p-4 shadow-xl border border-white/20">
             <div className="bg-gray-100 py-3 px-6 w-full">
               <Breadcrumb separator="|">
                 <Breadcrumb.Item>
