@@ -332,6 +332,7 @@ import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/effect-fade";
 import "swiper/css/navigation";
+import { Link } from "react-router-dom";
 
 const HeroSlider = () => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -357,7 +358,7 @@ const HeroSlider = () => {
       image:
         "https://www.exploretheozarksonline.com/activities/parksnature/nationalforests/marktwain/cassville/images/hdr_ShellKnob.jpg",
       cta: "Book Your Stay",
-      ctaLink: "/book",
+      ctaLink: "/reservation",
       destination: "rv-park",
     },
     {
@@ -367,7 +368,7 @@ const HeroSlider = () => {
       image:
         "https://www.roverpass.com/system/pictures/images/000/039/272/full/campbell.png?1494324776",
       cta: "Discover More",
-      ctaLink: "/discover",
+      ctaLink: "/reservation",
       destination: "table-rock",
     },
     {
@@ -377,7 +378,7 @@ const HeroSlider = () => {
       image:
         "https://images.unsplash.com/photo-1515876305430-f06edab8282a?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       cta: "Plan Your Trip",
-      ctaLink: "/plan",
+      ctaLink: "/reservation",
       destination: "amenities",
     },
   ];
@@ -582,23 +583,32 @@ const HeroSlider = () => {
                 }
               }}
             >
-              <div className="flex items-center justify-center w-10 h-10 bg-gray-100 rounded-full group-hover:bg-orange-100 transition-colors duration-300">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5 text-gray-600 group-hover:text-yellow-500 transition-colors duration-300"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
+              <Link
+                to="/reservation"
+                className="flex justify-center items-center"
+              >
+                {" "}
+                <div
+                  to="/reservation"
+                  className="flex items-center justify-center w-10 h-10 bg-gray-100 rounded-full group-hover:bg-orange-100 transition-colors duration-300"
                 >
-                  <path
-                    fillRule="evenodd"
-                    d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </div>
-              <span className="ml-2 text-xs font-medium text-gray-800 group-hover:text-yellow-500 transition-colors duration-300">
-                VIEW ALL
-              </span>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-5 w-5 text-gray-600 group-hover:text-yellow-500 transition-colors duration-300"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </div>
+                <span className="ml-2 text-xs font-medium text-gray-800 group-hover:text-yellow-500 transition-colors duration-300">
+                  VIEW ALL
+                </span>
+              </Link>
             </div>
           </div>
         </div>
