@@ -42,7 +42,7 @@ const Navbar = () => {
 
   return (
     <nav className="sticky top-0 bg-white shadow-md z-50">
-      <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div className="max-w-7xl mx-auto px-4 py-1 flex justify-between items-center">
         {/* Logo */}
         <div className="w-16 h-16  flex items-center justify-center rounded-full">
           <Logo />

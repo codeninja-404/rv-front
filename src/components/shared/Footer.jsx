@@ -62,7 +62,7 @@ const Footer = () => {
               <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center">
                 <FaEnvelope className="text-black" />
               </div>
-              <span>astepaboverypark@gmail.com</span>
+              <span>astepabovervpark@gmail.com</span>
             </div>
           </div>
         </div>
