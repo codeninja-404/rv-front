@@ -170,7 +170,7 @@ const HeroSlider = () => {
   }
 
   return (
-    <div className="relative w-full h-[700px] overflow-hidden bg-gray-800">
+    <div className="relative w-full h-screen -mt-18 overflow-hidden bg-gray-800">
       <Swiper
         ref={swiperRef}
         modules={[Autoplay, Pagination, EffectFade]}
