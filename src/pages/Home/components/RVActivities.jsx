@@ -38,34 +38,36 @@ const RVActivities = () => {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-14 ">
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-serif font-bold mb-1 text-gray-800">
-          Crafted for Adventure & Peace
-        </h1>
-        <h1 className="text-4xl font-serif font-bold text-green-700">
-          Tree RV
-        </h1>
-      </div>
+    <div className="">
+      <div className="  max-w-7xl mx-auto px-4 py-14">
+        <div className="text-center mb-12">
+          <h1 className="text-4xl font-serif font-bold mb-1 text-gray-800">
+            Crafted for Adventure & Peace
+          </h1>
+          <h1 className="text-4xl font-serif font-bold text-green-700">
+            Tree RV
+          </h1>
+        </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        {activities.map((activity, index) => (
-          <div key={index} className="flex flex-col group">
-            <div className="mb-3 overflow-hidden  shadow-md transform transition-all duration-300 group-hover:scale-105">
-              <img
-                src={activity.image}
-                alt={activity.alt}
-                className="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110"
-              />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 ">
+          {activities.map((activity, index) => (
+            <div key={index} className="flex flex-col group">
+              <div className="mb-3 overflow-hidden  shadow-md transform transition-all duration-300 group-hover:scale-105">
+                <img
+                  src={activity.image}
+                  alt={activity.alt}
+                  className="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110"
+                />
+              </div>
+              <h3 className="font-serif font-bold text-xl my-5 text-gray-800 group-hover:text-green-600 transition-colors duration-300">
+                {activity.title}
+              </h3>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                {activity.description}
+              </p>
             </div>
-            <h3 className="font-serif font-bold text-xl my-5 text-gray-800 group-hover:text-green-600 transition-colors duration-300">
-              {activity.title}
-            </h3>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              {activity.description}
-            </p>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );

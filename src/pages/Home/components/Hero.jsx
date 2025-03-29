@@ -1,41 +1,106 @@
-// import React, { useState, useEffect, useRef } from "react";
+// "use client";
+
+// import { useState, useEffect, useRef } from "react";
 // import { Swiper, SwiperSlide } from "swiper/react";
-// import { Autoplay, Pagination, EffectFade } from "swiper/modules";
+// import { Autoplay, Pagination, EffectFade, Navigation } from "swiper/modules";
 // import "swiper/css";
 // import "swiper/css/pagination";
 // import "swiper/css/effect-fade";
+// import "swiper/css/navigation";
 
 // const HeroSlider = () => {
 //   const [activeIndex, setActiveIndex] = useState(0);
 //   const swiperRef = useRef(null);
 //   const [isMounted, setIsMounted] = useState(false);
+//   const [isLoading, setIsLoading] = useState(true);
 
 //   useEffect(() => {
 //     setIsMounted(true);
+//     // Simulate loading images
+//     const timer = setTimeout(() => {
+//       setIsLoading(false);
+//     }, 1000);
+//     return () => clearTimeout(timer);
 //   }, []);
 
+//   // Updated slides to match with destinations
 //   const slides = [
 //     {
-//       title: "Premium Lakefront Camping",
-//       subtitle: "A Step Above RV Resort",
-//       text: "Experience luxury RV living with serene waterfront views.",
-//       image: "https://koa.com/content/images/home/no-plans.jpg?preset=hero-sm",
-//       cta: "Reserve Your Spot",
-//     },
-//     {
-//       title: "Unforgettable Outdoor Retreat",
-//       subtitle: "Elevate Your Getaway",
-//       text: "Enjoy modern amenities amidst nature’s finest landscapes.",
-//       image: "https://koa.com/content/images/home/hot-deals.jpg?preset=hero-sm",
-//       cta: "Plan Your Stay",
-//     },
-//     {
-//       title: "Ultimate RV Adventure",
-//       subtitle: "Where Comfort Meets Nature",
-//       text: "Full-service hookups and breathtaking scenery await.",
+//       title: "Have a Summer of Adventure",
+//       subtitle:
+//         "RECEIVE A $100 ADVENTURE CREDIT WHEN YOU BOOK AN UNDER CANVAS STAY",
 //       image:
-//         "https://images.unsplash.com/photo-1508873696983-2dfd5898f08b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80",
-//       cta: "Book Today",
+//         "https://images.unsplash.com/photo-1533873984035-25970ab07461?q=80&w=2070&auto=format&fit=crop",
+//       cta: "BOOK NOW",
+//       ctaLink: "/book",
+//       destination: "general",
+//     },
+//     {
+//       title: "Explore Zion National Park",
+//       subtitle: "DISCOVER THE MAJESTIC CANYONS AND BREATHTAKING VIEWS",
+//       image:
+//         "https://images.unsplash.com/photo-1533953263536-c12fa38eefdc?q=80&w=2070&auto=format&fit=crop",
+//       cta: "EXPLORE ZION",
+//       ctaLink: "/destinations/zion",
+//       destination: "zion",
+//     },
+//     {
+//       title: "Experience Yosemite",
+//       subtitle: "WITNESS THE GRANDEUR OF CALIFORNIA'S ICONIC NATIONAL PARK",
+//       image:
+//         "https://images.unsplash.com/photo-1562310503-a4565544dfd0?q=80&w=2070&auto=format&fit=crop",
+//       cta: "DISCOVER YOSEMITE",
+//       ctaLink: "/destinations/yosemite",
+//       destination: "yosemite",
+//     },
+//     {
+//       title: "Lake Powell & Grand Staircase",
+//       subtitle: "ADVENTURE AWAITS AT THIS STUNNING DESERT OASIS",
+//       image:
+//         "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=2021&auto=format&fit=crop",
+//       cta: "EXPLORE LAKE POWELL",
+//       ctaLink: "/destinations/lake-powell",
+//       destination: "lake-powell",
+//     },
+//     {
+//       title: "Grand Canyon Wonders",
+//       subtitle: "EXPERIENCE ONE OF THE WORLD'S NATURAL WONDERS UP CLOSE",
+//       image:
+//         "https://images.unsplash.com/photo-1474044159687-1ee9f3a51722?q=80&w=2070&auto=format&fit=crop",
+//       cta: "VISIT GRAND CANYON",
+//       ctaLink: "/destinations/grand-canyon",
+//       destination: "grand-canyon",
+//     },
+//   ];
+
+//   const destinations = [
+//     {
+//       name: "ZION",
+//       image:
+//         "https://images.unsplash.com/photo-1533953263536-c12fa38eefdc?q=80&w=2070&auto=format&fit=crop",
+//       link: "/destinations/zion",
+//       slideIndex: 1, // Index of the corresponding slide
+//     },
+//     {
+//       name: "YOSEMITE",
+//       image:
+//         "https://images.unsplash.com/photo-1562310503-a4565544dfd0?q=80&w=2070&auto=format&fit=crop",
+//       link: "/destinations/yosemite",
+//       slideIndex: 2,
+//     },
+//     {
+//       name: "LAKE POWELL - GRAND STAIRCASE",
+//       image:
+//         "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=2021&auto=format&fit=crop",
+//       link: "/destinations/lake-powell",
+//       slideIndex: 3,
+//     },
+//     {
+//       name: "GRAND CANYON",
+//       image:
+//         "https://images.unsplash.com/photo-1474044159687-1ee9f3a51722?q=80&w=2070&auto=format&fit=crop",
+//       link: "/destinations/grand-canyon",
+//       slideIndex: 4,
 //     },
 //   ];
 
@@ -45,93 +110,245 @@
 //     }
 //   };
 
+//   const handleDestinationClick = (slideIndex, event) => {
+//     event.preventDefault(); // Prevent default navigation
+
+//     if (swiperRef.current && swiperRef.current.swiper) {
+//       swiperRef.current.swiper.slideTo(slideIndex);
+//     }
+//   };
+
+//   const navigateToAllDestinations = (event) => {
+//     event.preventDefault();
+//     console.log("Navigating to all destinations");
+//     // In a real app, you would use router navigation here
+//     // window.location.href = '/destinations';
+//   };
+
 //   if (!isMounted) {
 //     return null;
 //   }
 
 //   return (
-//     <div className="relative w-full h-[700px] overflow-hidden bg-gray-900">
+//     <div className="relative w-full h-screen overflow-hidden">
+//       {isLoading && (
+//         <div className="absolute inset-0 z-50 flex items-center justify-center bg-gray-900">
+//           <div className="w-12 h-12 border-4 border-t-orange-500 border-gray-200 rounded-full animate-spin"></div>
+//         </div>
+//       )}
+
 //       <Swiper
 //         ref={swiperRef}
-//         modules={[Autoplay, Pagination, EffectFade]}
+//         modules={[Autoplay, Pagination, EffectFade, Navigation]}
 //         effect="fade"
 //         fadeEffect={{ crossFade: true }}
-//         autoplay={{ delay: 5000, disableOnInteraction: false }}
+//         autoplay={{ delay: 6000, disableOnInteraction: false }}
 //         onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
 //         pagination={false}
+//         navigation={false}
+//         loop={true}
 //         className="w-full h-full"
 //       >
 //         {slides.map((slide, index) => (
 //           <SwiperSlide key={index}>
-//             <div className="relative w-full h-full flex items-center justify-start">
-//               {/* Background Image */}
+//             <div className="relative w-full h-full flex items-center">
+//               {/* Background Image with preloading */}
+//               <div className="absolute inset-0 bg-gray-900 animate-pulse"></div>
 //               <img
-//                 src={slide.image}
-//                 alt={`${slide.title} - ${slide.subtitle}`}
-//                 className="absolute inset-0 w-full h-full object-cover opacity-70 transition-opacity duration-1000 ease-in-out"
+//                 src={slide.image || "/placeholder.svg"}
+//                 alt={slide.title}
+//                 className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500"
+//                 onLoad={(e) => {
+//                   e.target.classList.remove("opacity-0");
+//                   e.target.classList.add("opacity-100");
+//                 }}
+//                 loading={index === 0 ? "eager" : "lazy"}
 //               />
 
-//               {/* Content Container */}
-//               <div className="relative z-10 text-left text-white pl-8 md:pl-16 lg:pl-24 max-w-lg md:max-w-xl">
-//                 <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold mb-4 tracking-tight text-white drop-shadow-lg animate-fade-in-up">
-//                   {slide.title}
-//                 </h1>
-//                 <h2 className="text-2xl md:text-4xl lg:text-5xl font-medium text-[#007230] mb-6 drop-shadow-lg animate-fade-in-up animation-delay-200">
-//                   {slide.subtitle}
-//                 </h2>
-//                 <p className="text-lg md:text-xl lg:text-2xl font-light mb-8 leading-relaxed text-gray-200 drop-shadow-md animate-fade-in-up animation-delay-400">
-//                   {slide.text}
-//                 </p>
-//                 <button className="bg-yellow-500 text-base md:text-lg font-semibold px-8 md:px-10 py-3 md:py-4  hover:bg-yellow-600 transition-all duration-300 shadow-xl hover:shadow-2xl transform hover:-translate-y-1 animate-fade-in-up animation-delay-600">
-//                   {slide.cta}
-//                 </button>
-//               </div>
+//               {/* Overlay with gradient */}
+//               <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-black/30 to-transparent pointer-events-none"></div>
 
-//               {/* Overlay */}
-//               <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent pointer-events-none"></div>
+//               {/* Content Container */}
+//               <div className="relative z-10 container mx-auto px-6 md:px-12 lg:px-24">
+//                 <div
+//                   className="max-w-lg opacity-0 animate-fade-in"
+//                   style={{
+//                     animationDelay: "300ms",
+//                     animationFillMode: "forwards",
+//                   }}
+//                 >
+//                   <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4 text-white leading-tight tracking-tight">
+//                     {slide.title}
+//                   </h1>
+//                   <p className="text-sm md:text-base lg:text-lg text-white mb-8 max-w-md tracking-wide">
+//                     {slide.subtitle}
+//                   </p>
+//                   <a
+//                     href={slide.ctaLink}
+//                     className="inline-block bg-yellow-500 hover:bg-yellow-600 text-white font-medium px-8 py-3 transition-all duration-300 hover:shadow-lg transform hover:-translate-y-0.5"
+//                     aria-label={slide.cta}
+//                   >
+//                     {slide.cta}
+//                   </a>
+//                 </div>
+//               </div>
 //             </div>
 //           </SwiperSlide>
 //         ))}
 //       </Swiper>
 
+//       {/* Navigation Arrows */}
+
 //       {/* Custom Pagination Dots */}
-//       <div className="absolute bottom-8 left-0 right-0 flex justify-center z-20">
+//       <div className="absolute bottom-32 md:bottom-40 left-6 md:left-12 lg:left-24 z-20 flex">
 //         {slides.map((_, index) => (
 //           <button
 //             key={index}
 //             onClick={() => handleDotClick(index)}
-//             className={`w-3 h-3 mx-2 rounded-full transition-all duration-500 ${
+//             className={`w-2 h-2 mx-1.5 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-white/50 ${
 //               activeIndex === index
-//                 ? "bg-green-600 w-10 shadow-lg scale-110"
-//                 : "bg-gray-500 hover:bg-gray-400"
+//                 ? "bg-white w-8"
+//                 : "bg-white/50 hover:bg-white/70"
 //             }`}
-//             aria-label={`Slide ${index + 1}`}
+//             aria-label={`Go to slide ${index + 1}`}
+//             aria-current={activeIndex === index ? "true" : "false"}
 //           />
 //         ))}
 //       </div>
 
+//       {/* Destinations Thumbnails */}
+//       <div className="absolute bottom-0 left-0 right-0 bg-white/90 backdrop-blur-sm z-20 shadow-md">
+//         <div className="container mx-auto py-4">
+//           <div className="flex overflow-x-auto gap-4 px-4 scrollbar-hide pt-2 justify-center">
+//             {destinations.map((destination, index) => (
+//               <div
+//                 key={index}
+//                 className="flex-shrink-0 text-center cursor-pointer group"
+//                 onClick={(e) =>
+//                   handleDestinationClick(destination.slideIndex, e)
+//                 }
+//                 role="button"
+//                 tabIndex={0}
+//                 aria-label={`View ${destination.name}`}
+//                 onKeyDown={(e) => {
+//                   if (e.key === "Enter" || e.key === " ") {
+//                     handleDestinationClick(destination.slideIndex, e);
+//                   }
+//                 }}
+//               >
+//                 <div
+//                   className={`relative overflow-hidden rounded-sm ${
+//                     activeIndex === destination.slideIndex
+//                       ? "ring-2 ring-orange-500"
+//                       : ""
+//                   }`}
+//                 >
+//                   <img
+//                     src={destination.image || "/placeholder.svg"}
+//                     alt={destination.name}
+//                     className="w-48 h-24 object-cover transition-transform duration-500 group-hover:scale-110"
+//                   />
+//                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300"></div>
+//                 </div>
+//                 <p
+//                   className={`text-xs font-medium mt-1 ${
+//                     activeIndex === destination.slideIndex
+//                       ? "text-yellow-500"
+//                       : "text-gray-800"
+//                   } group-hover:text-yellow-500 transition-colors duration-300`}
+//                 >
+//                   {destination.name}
+//                 </p>
+//               </div>
+//             ))}
+//             <div
+//               className="flex-shrink-0 flex items-center justify-center cursor-pointer group"
+//               onClick={navigateToAllDestinations}
+//               role="button"
+//               tabIndex={0}
+//               aria-label="View all destinations"
+//               onKeyDown={(e) => {
+//                 if (e.key === "Enter" || e.key === " ") {
+//                   navigateToAllDestinations(e);
+//                 }
+//               }}
+//             >
+//               <div className="flex items-center justify-center w-10 h-10 bg-gray-100 rounded-full group-hover:bg-orange-100 transition-colors duration-300">
+//                 <svg
+//                   xmlns="http://www.w3.org/2000/svg"
+//                   className="h-5 w-5 text-gray-600 group-hover:text-yellow-500 transition-colors duration-300"
+//                   viewBox="0 0 20 20"
+//                   fill="currentColor"
+//                 >
+//                   <path
+//                     fillRule="evenodd"
+//                     d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+//                     clipRule="evenodd"
+//                   />
+//                 </svg>
+//               </div>
+//               <span className="ml-2 text-xs font-medium text-gray-800 group-hover:text-yellow-500 transition-colors duration-300">
+//                 VIEW ALL
+//               </span>
+//             </div>
+//           </div>
+//         </div>
+//       </div>
+
+//       {/* Add CSS for animations */}
+//       <style jsx>{`
+//         @keyframes fade-in {
+//           from {
+//             opacity: 0;
+//             transform: translateY(20px);
+//           }
+//           to {
+//             opacity: 1;
+//             transform: translateY(0);
+//           }
+//         }
+//         .animate-fade-in {
+//           animation: fade-in 0.8s ease-out forwards;
+//         }
+//         .scrollbar-hide {
+//           -ms-overflow-style: none;
+//           scrollbar-width: none;
+//         }
+//         .scrollbar-hide::-webkit-scrollbar {
+//           display: none;
+//         }
+//       `}</style>
 //     </div>
 //   );
 // };
 
 // export default HeroSlider;
+"use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Pagination, EffectFade } from "swiper/modules";
+import { Autoplay, Pagination, EffectFade, Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/effect-fade";
+import "swiper/css/navigation";
 
 const HeroSlider = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const swiperRef = useRef(null);
   const [isMounted, setIsMounted] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     setIsMounted(true);
+    // Simulate loading images
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 1000);
+    return () => clearTimeout(timer);
   }, []);
 
+  // Updated slides to use the requested RV Park data
   const slides = [
     {
       title: "Welcome to A Step Above RV Park",
@@ -140,6 +357,8 @@ const HeroSlider = () => {
       image:
         "https://www.exploretheozarksonline.com/activities/parksnature/nationalforests/marktwain/cassville/images/hdr_ShellKnob.jpg",
       cta: "Book Your Stay",
+      ctaLink: "/book",
+      destination: "rv-park",
     },
     {
       title: "Explore Table Rock Lake",
@@ -148,14 +367,43 @@ const HeroSlider = () => {
       image:
         "https://www.roverpass.com/system/pictures/images/000/039/272/full/campbell.png?1494324776",
       cta: "Discover More",
+      ctaLink: "/discover",
+      destination: "table-rock",
     },
     {
-      title: "Relax in Nature’s Beauty",
+      title: "Relax in Nature's Beauty",
       subtitle: "A Step Above RV Park",
       text: "Unwind with family-friendly amenities and scenic trails in Shell Knob, MO.",
       image:
         "https://images.unsplash.com/photo-1515876305430-f06edab8282a?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       cta: "Plan Your Trip",
+      ctaLink: "/plan",
+      destination: "amenities",
+    },
+  ];
+
+  // Updated destinations to match the RV Park theme
+  const destinations = [
+    {
+      name: "RV PARK OVERVIEW",
+      image:
+        "https://www.exploretheozarksonline.com/activities/parksnature/nationalforests/marktwain/cassville/images/hdr_ShellKnob.jpg",
+      link: "/rv-park",
+      slideIndex: 0,
+    },
+    {
+      name: "TABLE ROCK LAKE",
+      image:
+        "https://www.roverpass.com/system/pictures/images/000/039/272/full/campbell.png?1494324776",
+      link: "/table-rock",
+      slideIndex: 1,
+    },
+    {
+      name: "AMENITIES & TRAILS",
+      image:
+        "https://images.unsplash.com/photo-1515876305430-f06edab8282a?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      link: "/amenities",
+      slideIndex: 2,
     },
   ];
 
@@ -165,70 +413,220 @@ const HeroSlider = () => {
     }
   };
 
+  const handleDestinationClick = (slideIndex, event) => {
+    event.preventDefault(); // Prevent default navigation
+
+    if (swiperRef.current && swiperRef.current.swiper) {
+      swiperRef.current.swiper.slideTo(slideIndex);
+    }
+  };
+
+  const navigateToAllDestinations = (event) => {
+    event.preventDefault();
+    console.log("Navigating to all amenities");
+    // In a real app, you would use router navigation here
+    // window.location.href = '/amenities';
+  };
+
   if (!isMounted) {
     return null;
   }
 
   return (
-    <div className="relative w-full h-screen -mt-18 overflow-hidden bg-gray-800">
+    <div className="relative w-full -mt-18 h-screen overflow-hidden">
+      {isLoading && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-gray-900">
+          <div className="w-12 h-12 border-4 border-t-orange-500 border-gray-200 rounded-full animate-spin"></div>
+        </div>
+      )}
+
       <Swiper
         ref={swiperRef}
-        modules={[Autoplay, Pagination, EffectFade]}
+        modules={[Autoplay, Pagination, EffectFade, Navigation]}
         effect="fade"
         fadeEffect={{ crossFade: true }}
-        autoplay={{ delay: 5000, disableOnInteraction: false }}
+        autoplay={{ delay: 6000, disableOnInteraction: false }}
         onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
         pagination={false}
+        navigation={{
+          nextEl: ".swiper-button-next",
+          prevEl: ".swiper-button-prev",
+        }}
+        loop={true}
         className="w-full h-full"
       >
         {slides.map((slide, index) => (
           <SwiperSlide key={index}>
-            <div className="relative w-full h-full flex items-center justify-center">
-              {/* Background Image */}
+            <div className="relative w-full h-full flex items-center">
+              {/* Background Image with preloading */}
+              <div className="absolute inset-0 bg-gray-900 animate-pulse"></div>
               <img
-                src={slide.image}
-                alt={`${slide.title} - ${slide.subtitle}`}
-                className="absolute inset-0 w-full h-full object-cover opacity-80"
+                src={slide.image || "/placeholder.svg"}
+                alt={slide.title}
+                className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500"
+                onLoad={(e) => {
+                  e.target.classList.remove("opacity-0");
+                  e.target.classList.add("opacity-100");
+                }}
+                loading={index === 0 ? "eager" : "lazy"}
               />
 
-              {/* Overlay */}
-              <div className="absolute inset-0 bg-black/50 pointer-events-none"></div>
+              {/* Overlay with gradient */}
+              <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-black/30 to-transparent pointer-events-none"></div>
 
-              {/* Content Container with Glassmorphic Effect */}
-              <div className="relative z-10 text-center text-white bg-white/10 backdrop-blur-lg p-8 md:p-12 max-w-2xl mx-4  border border-white/20 shadow-2xl">
-                <h1 className="text-3xl md:text-5xl font-sans font-bold mb-3 text-white tracking-wide">
-                  {slide.title}
-                </h1>
-                <h2 className="text-xl md:text-3xl font-sans font-medium text-yellow-300 mb-4">
-                  {slide.subtitle}
-                </h2>
-                <p className="text-base md:text-lg font-sans font-light text-gray-200 mb-6 leading-relaxed">
-                  {slide.text}
-                </p>
-                <button className="bg-yellow-500 text-white text-sm md:text-base font-medium px-6 md:px-8 py-2 md:py-3  hover:bg-yellow-600 transition-colors duration-300 shadow-md hover:shadow-lg">
-                  {slide.cta}
-                </button>
+              {/* Content Container */}
+              <div className="relative z-10 container mx-auto px-4">
+                <div
+                  className="max-w-lg opacity-0 animate-fade-in"
+                  style={{
+                    animationDelay: "300ms",
+                    animationFillMode: "forwards",
+                  }}
+                >
+                  <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4 text-white leading-tight tracking-tight">
+                    {slide.title}
+                  </h1>
+                  <p className="text-sm md:text-base lg:text-lg text-white mb-4 max-w-md tracking-wide">
+                    {slide.subtitle}
+                  </p>
+                  <p className="text-base md:text-lg text-white mb-8 max-w-md">
+                    {slide.text}
+                  </p>
+                  <a
+                    href={slide.ctaLink}
+                    className="inline-block bg-yellow-500 hover:bg-yellow-600 text-white font-medium px-8 py-3 transition-all duration-300 hover:shadow-lg transform hover:-translate-y-0.5"
+                    aria-label={slide.cta}
+                  >
+                    {slide.cta}
+                  </a>
+                </div>
               </div>
             </div>
           </SwiperSlide>
         ))}
       </Swiper>
 
+      {/* Navigation Arrows */}
+
       {/* Custom Pagination Dots */}
-      <div className="absolute bottom-6 left-0 right-0 flex justify-center z-20">
+      <div className="absolute bottom-32 md:bottom-40 right-6 md:right-12 lg:right-24 z-20 flex">
         {slides.map((_, index) => (
           <button
             key={index}
             onClick={() => handleDotClick(index)}
-            className={`w-2 h-2 mx-2 rounded-full transition-all duration-300 ${
+            className={`w-2 h-2 mx-1.5 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-white/50 ${
               activeIndex === index
-                ? "bg-yellow-400 w-8 shadow-sm"
-                : "bg-gray-300 hover:bg-gray-400"
+                ? "bg-yellow-600 w-8"
+                : "bg-white/50 hover:bg-white/70"
             }`}
-            aria-label={`Slide ${index + 1}`}
+            aria-label={`Go to slide ${index + 1}`}
+            aria-current={activeIndex === index ? "true" : "false"}
           />
         ))}
       </div>
+
+      {/* Destinations Thumbnails */}
+      <div className="absolute bottom-0 left-0 right-0  backdrop-blur-sm z-20 shadow-md">
+        <div className="container mx-auto py-4">
+          <div className="flex overflow-x-auto gap-4 px-4 scrollbar-hide pt-2 justify-center">
+            {destinations.map((destination, index) => (
+              <div
+                key={index}
+                className="flex-shrink-0 text-center cursor-pointer group"
+                onClick={(e) =>
+                  handleDestinationClick(destination.slideIndex, e)
+                }
+                role="button"
+                tabIndex={0}
+                aria-label={`View ${destination.name}`}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    handleDestinationClick(destination.slideIndex, e);
+                  }
+                }}
+              >
+                <div
+                  className={`relative overflow-hidden rounded-sm ${
+                    activeIndex === destination.slideIndex
+                      ? "ring-2 ring-orange-500"
+                      : ""
+                  }`}
+                >
+                  <img
+                    src={destination.image || "/placeholder.svg"}
+                    alt={destination.name}
+                    className="w-48 h-24 object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300"></div>
+                </div>
+                <p
+                  className={`text-xs font-medium mt-1 ${
+                    activeIndex === destination.slideIndex
+                      ? "text-yellow-500"
+                      : "text-gray-800"
+                  } group-hover:text-yellow-500 transition-colors duration-300`}
+                >
+                  {destination.name}
+                </p>
+              </div>
+            ))}
+            <div
+              className="flex-shrink-0 flex items-center justify-center cursor-pointer group"
+              onClick={navigateToAllDestinations}
+              role="button"
+              tabIndex={0}
+              aria-label="View all amenities"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  navigateToAllDestinations(e);
+                }
+              }}
+            >
+              <div className="flex items-center justify-center w-10 h-10 bg-gray-100 rounded-full group-hover:bg-orange-100 transition-colors duration-300">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-5 w-5 text-gray-600 group-hover:text-yellow-500 transition-colors duration-300"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </div>
+              <span className="ml-2 text-xs font-medium text-gray-800 group-hover:text-yellow-500 transition-colors duration-300">
+                VIEW ALL
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Add CSS for animations */}
+      <style jsx>{`
+        @keyframes fade-in {
+          from {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .animate-fade-in {
+          animation: fade-in 0.8s ease-out forwards;
+        }
+        .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
+      `}</style>
     </div>
   );
 };

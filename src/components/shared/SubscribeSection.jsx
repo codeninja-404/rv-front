@@ -23,7 +23,7 @@ const SubscribeSection = () => {
   }
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 my-16">
+    <div className="w-full max-w-[1300px] mx-auto px-4 my-16">
       <div className="relative w-full  overflow-hidden  shadow-lg">
         {/* Background image */}
         <div className="relative h-80">
@@ -54,7 +54,7 @@ const SubscribeSection = () => {
               />
               <button
                 onClick={handleSubscribe}
-                className="bg-green-600 text-white px-6 py-3 flex items-center justify-center gap-2  hover:bg-green-700 transition-colors duration-300 h-12 text-base font-medium"
+                className="bg-yellow-500 text-white px-6 py-3 flex items-center justify-center gap-2  hover:bg-yellow-600 transition-colors duration-300 h-12 text-base font-medium"
               >
                 Subscribe <FaArrowRight />
               </button>

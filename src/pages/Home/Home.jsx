@@ -15,7 +15,7 @@ const Home = () => {
       <Hero />
       <Features />
       <SearchSection />
-      <MapSection />
+      {/* <MapSection /> */}
       <RVActivities />
 
       <LocalAttractionSlider />

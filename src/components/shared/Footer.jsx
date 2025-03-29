@@ -10,7 +10,7 @@ import Logo from "./Logo";
 
 const Footer = () => {
   return (
-    <footer className="bg-green-800 text-white py-6 px-4">
+    <footer className="bg-black/90 text-white py-6 px-4">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-6">
         {/* Left Section: Logo and Text */}
         <div className="flex flex-col items-start">
@@ -28,13 +28,13 @@ const Footer = () => {
           <h3 className="text-lg font-semibold mb-4">SOCIAL MEDIA LINKS</h3>
           <div className="flex flex-col gap-3">
             <a href="#" className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center">
+              <div className="w-6 h-6 bg-yellow-600 rounded-full flex items-center justify-center">
                 <FaFacebook className="text-black" />
               </div>
               <span>Facebook</span>
             </a>
             <a href="#" className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center">
+              <div className="w-6 h-6 bg-yellow-600 rounded-full flex items-center justify-center">
                 <FaInstagram className="text-black" />
               </div>
               <span>Instagram</span>
@@ -47,19 +47,19 @@ const Footer = () => {
           <h3 className="text-lg font-semibold mb-4">CONTACT INFO</h3>
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center">
+              <div className="w-6 h-6 bg-yellow-600 rounded-full flex items-center justify-center">
                 <FaPhoneAlt className="text-black" />
               </div>
               <span>5432-123-456</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center">
+              <div className="w-6 h-6 bg-yellow-600 rounded-full flex items-center justify-center">
                 <FaMapMarkerAlt className="text-black" />
               </div>
               <span>4th Floor, Tower C Churchgate Plaza, Abuja, 900211</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center">
+              <div className="w-6 h-6 bg-yellow-600 rounded-full flex items-center justify-center">
                 <FaEnvelope className="text-black" />
               </div>
               <span>astepabovervpark@gmail.com</span>

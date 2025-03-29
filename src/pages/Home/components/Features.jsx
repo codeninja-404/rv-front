@@ -124,7 +124,7 @@ const Features = () => {
 
   return (
     <div className="py-16 px-4 bg-gray-50">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-[1260px] mx-auto">
         {/* Heading */}
         <h2 className="text-4xl md:text-5xl font-serif font-bold text-center mb-12 text-gray-800">
           Your RV Experience Awaits

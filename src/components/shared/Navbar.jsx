@@ -50,7 +50,7 @@ const Navbar = () => {
 
         {/* Desktop Menu */}
         <div className="hidden md:flex w-full items-center gap-8">
-          <div className="flex flex-1 justify-center gap-6">
+          <div className="flex flex-1 justify-end gap-6">
             {links.map((link, index) => (
               <NavLink
                 key={index}

@@ -5,12 +5,12 @@ import RVOptions from "./components/RVOptions";
 import BookingForm from "./components/BookingForm";
 import MapSection from "../../components/shared/MapSection";
 
-const ReservationPage = () => {
+const ReservationPage = ({ campsites }) => {
   return (
     <div>
       <SearchSection />
-      <MapSection />
-      <RVOptions />
+      {/* <MapSection /> */}
+      <RVOptions campsites={campsites} />
       <BookingForm />
       <SubscribeSection />
     </div>
