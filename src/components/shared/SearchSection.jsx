@@ -957,8 +957,8 @@ const SearchSection = ({ contact = false }) => {
   const [mapType, setMapType] = useState("terrain");
   const [locations, setLocations] = useState([
     { id: 1, name: "A Step Above RV Park", lat: 36.6259, lng: -93.6485 }, // Shell Knob, MO coordinates
-    { id: 2, name: "Table Rock Lake", lat: 36.5962, lng: -93.5613 },
-    { id: 3, name: "Roaring River State Park", lat: 36.5841, lng: -93.8358 },
+    // { id: 2, name: "Table Rock Lake", lat: 36.5962, lng: -93.5613 },
+    // { id: 3, name: "Roaring River State Park", lat: 36.5841, lng: -93.8358 },
   ]);
 
   // Add a new state variable for resetting pins

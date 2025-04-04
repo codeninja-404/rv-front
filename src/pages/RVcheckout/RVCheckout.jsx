@@ -1,16 +1,18 @@
-import React, { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { loadStripe } from "@stripe/stripe-js";
 import {
-  Elements,
   CardElement,
-  useStripe,
+  Elements,
   useElements,
+  useStripe,
 } from "@stripe/react-stripe-js";
-import { Form, Input, DatePicker, Select, Button } from "antd";
+import { loadStripe } from "@stripe/stripe-js";
+import { DatePicker, Form, Input, Select } from "antd";
 import dayjs from "dayjs";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 
-const stripePromise = loadStripe("pk_test_your_publishable_key_here");
+const stripePromise = loadStripe(
+  "pk_test_51QjEaORwzHJ1AVd9uXyUqnxzGJoL5mUNVS8ckNggL2PLS83DqJM5bYGTFmRmHIp8yxeKnHIzq05RZjbDr0TEjvu1009tnOjipe"
+);
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -22,6 +24,127 @@ const CheckoutForm = ({ campsite, formData, onSuccess }) => {
   const [processing, setProcessing] = useState(false);
   const navigate = useNavigate();
 
+  // const handlePayment = async (e) => {
+  //   e.preventDefault();
+  //   if (!stripe || !elements) return;
+
+  //   setProcessing(true);
+  //   setError(null);
+
+  //   try {
+  //     const nights = Math.ceil(
+  //       dayjs(formData.checkOut).diff(dayjs(formData.checkIn), "day")
+  //     );
+  //     const pricePerNight = parseFloat(
+  //       campsite.price.replace("$", "").split(" ")[0]
+  //     );
+  //     const totalAmount = nights * pricePerNight * 100;
+
+  //     const response = await fetch(
+  //       "http://localhost:5000/api/create-payment-intent",
+  //       {
+  //         method: "POST",
+  //         headers: { "Content-Type": "application/json" },
+  //         body: JSON.stringify({
+  //           name: "name",
+  //           email: "email",
+  //           phone: "phone",
+  //           checkInDate: "2025-04-03",
+  //           checkOutDate: "2025-04-04",
+  //           numberOfGuests: 1,
+  //           RVVehicleType: "motorhome",
+  //           vehicleLength: 10,
+  //           specialRequests: "specialRequests",
+  //           title: "title",
+  //           address: "address",
+  //           description: "description",
+  //           location: "location",
+  //           price: 52,
+  //           totalPrice: 52,
+  //           cardNumber: "4242424242424242",
+  //           cardExpiry: "04/2025",
+  //           cardCVC: "123",
+  //         }),
+  //       }
+  //     );
+
+  //     const res = await response.json();
+  //     console.log(res?.clientSecret, "res?.clientSecret");
+  //     if (res?.success) {
+  //       const result = await stripe.confirmCardPayment(res?.clientSecret, {
+  //         payment_method: {
+  //           card: elements.getElement(CardElement),
+  //           billing_details: {
+  //             name: formData.fullName,
+  //             email: formData.email,
+  //             phone: formData.phone,
+  //           },
+  //         },
+  //       });
+
+  //       console.log(result, "result");
+  //       if (result.error) {
+  //         setError(result.error.message);
+  //       } else if (result.paymentIntent.status === "succeeded") {
+  //         onSuccess({
+  //           ...formData,
+  //           campsite,
+  //           paymentId: result.paymentIntent.id,
+  //           total: totalAmount / 100,
+  //           nights,
+  //         });
+
+  //         const bookingResponse = await fetch(
+  //           "http://localhost:5000/api/create-booking",
+  //           {
+  //             method: "POST",
+  //             headers: { "Content-Type": "application/json" },
+  //             body: JSON.stringify({
+  //               name: "name",
+  //               email: "email",
+  //               phone: "phone",
+  //               checkInDate: "2025-04-03",
+  //               checkOutDate: "2025-04-04",
+  //               numberOfGuests: 1,
+  //               RVVehicleType: "motorhome",
+  //               vehicleLength: 10,
+  //               specialRequests: "specialRequests",
+  //               title: "title",
+  //               address: "address",
+  //               description: "description",
+  //               location: "location",
+  //               price: 52,
+  //               totalPrice: 52,
+  //               cardNumber: "4242424242424242",
+  //               cardExpiry: "04/2025",
+  //               cardCVC: "123",
+  //               paymentId: result.paymentIntent.id,
+  //               paymentMethod: result.paymentIntent.payment_method,
+  //               paymentStatus: result.paymentIntent.status,
+  //               paymentAmount: result.paymentIntent.amount,
+  //               paymentDate: new Date().toLocaleDateString(),
+  //             }),
+  //           }
+  //         );
+
+  //         const bookingRes = await bookingResponse.json();
+
+  //         if (bookingRes?.success) {
+  //           navigate("/booking-confirmation");
+  //         } else {
+  //           setError("An error occurred during booking processing");
+  //         }
+  //       }
+  //     } else {
+  //       setError("An error occurred during payment processing");
+  //     }
+  //   } catch (err) {
+  //     setError(err?.message || "An error occurred during payment processing");
+  //   } finally {
+  //     setProcessing(false);
+  //   }
+  // };
+
   const handlePayment = async (e) => {
     e.preventDefault();
     if (!stripe || !elements) return;
@@ -30,23 +153,35 @@ const CheckoutForm = ({ campsite, formData, onSuccess }) => {
     setError(null);
 
     try {
+      // Calculate the number of nights and total amount
       const nights = Math.ceil(
         dayjs(formData.checkOut).diff(dayjs(formData.checkIn), "day")
       );
       const pricePerNight = parseFloat(
         campsite.price.replace("$", "").split(" ")[0]
       );
-      const totalAmount = nights * pricePerNight * 100;
+      const totalAmount = nights * pricePerNight * 100; // Convert to cents
 
-      const response = await fetch("/api/create-payment-intent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: totalAmount, currency: "usd" }),
-      });
+      // Create Payment Intent on the backend
+      const response = await fetch(
+        "http://localhost:5000/api/create-payment-intent",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            totalPrice: 52,
+            cardNumber: "4242424242424242",
+            cardExpiry: "04/2025",
+            cardCVC: "123",
+          }),
+        }
+      );
 
-      const { clientSecret } = await response.json();
+      const res = await response.json();
+      if (!res?.success) throw new Error("Payment intent creation failed");
 
-      const result = await stripe.confirmCardPayment(clientSecret, {
+      // Confirm Card Payment
+      const result = await stripe.confirmCardPayment(res?.clientSecret, {
         payment_method: {
           card: elements.getElement(CardElement),
           billing_details: {
@@ -58,19 +193,53 @@ const CheckoutForm = ({ campsite, formData, onSuccess }) => {
       });
 
       if (result.error) {
-        setError(result.error.message);
-      } else if (result.paymentIntent.status === "succeeded") {
-        onSuccess({
-          ...formData,
-          campsite,
-          paymentId: result.paymentIntent.id,
-          total: totalAmount / 100,
-          nights,
-        });
+        throw new Error(result.error.message);
+      }
+
+      if (result.paymentIntent.status === "succeeded") {
+        // Send booking details to backend
+        const bookingResponse = await fetch(
+          "http://localhost:5000/api/create-booking",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: formData.fullName || "name",
+              email: formData.email || "email",
+              phone: formData.phone || "phone",
+              checkInDate: formData.checkIn || "2025-04-03",
+              checkOutDate: formData.checkOut || "2025-04-04",
+              numberOfGuests: formData.numberOfGuests || 1,
+              RVVehicleType: formData.RVVehicleType || "motorhome",
+              vehicleLength: formData.vehicleLength || 10,
+              specialRequests: formData.specialRequests || "requests",
+              type: campsite.type || "type",
+              title: campsite.title || "title",
+              address: campsite.address || "address",
+              description: campsite.description || "description",
+              location: campsite.location || "location",
+              price: pricePerNight || 52,
+              totalPrice: totalAmount / 100 || 52,
+              cardNumber: "4242424242424242",
+              cardExpiry: "04/2025",
+              cardCVC: "123",
+              paymentId: result.paymentIntent.id,
+              paymentMethod: result.paymentIntent.payment_method,
+              paymentStatus: result.paymentIntent.status,
+              paymentAmount: result.paymentIntent.amount / 100, // Convert back to dollars
+              paymentDate: new Date().toISOString(),
+            }),
+          }
+        );
+
+        const bookingRes = await bookingResponse.json();
+        if (!bookingRes?.success) throw new Error("Booking creation failed");
+
+        // Navigate to booking confirmation page
         navigate("/booking-confirmation");
       }
     } catch (err) {
-      setError("An error occurred during payment processing");
+      setError(err.message || "An error occurred during payment processing");
     } finally {
       setProcessing(false);
     }
