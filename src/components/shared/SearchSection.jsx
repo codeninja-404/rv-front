@@ -7,6 +7,7 @@
 //   Modal,
 //   List,
 //   Drawer,
+//   Checkbox,
 // } from "antd";
 // import {
 //   SearchOutlined,
@@ -15,6 +16,7 @@
 //   CalendarOutlined,
 //   MinusOutlined,
 //   PlusOutlined,
+//   CheckOutlined,
 // } from "@ant-design/icons";
 // import { Link } from "react-router-dom";
 // import dayjs from "dayjs";
@@ -47,6 +49,9 @@
 //   const [directionsSteps, setDirectionsSteps] = useState([]);
 //   const [showDirections, setShowDirections] = useState(false);
 
+//   // Add state to track completed steps
+//   const [completedSteps, setCompletedSteps] = useState([]);
+
 //   // Modal state
 //   const [modalVisible, setModalVisible] = useState(false);
 //   const [markerToRemove, setMarkerToRemove] = useState(null);
@@ -58,8 +63,7 @@
 //   const [mapType, setMapType] = useState("terrain");
 //   const [locations, setLocations] = useState([
 //     { id: 1, name: "A Step Above RV Park", lat: 36.6259, lng: -93.6485 }, // Shell Knob, MO coordinates
-//     { id: 2, name: "Table Rock Lake", lat: 36.5962, lng: -93.5613 },
-//     { id: 3, name: "Roaring River State Park", lat: 36.5841, lng: -93.8358 },
+
 //   ]);
 
 //   // Add a new state variable for resetting pins
@@ -199,6 +203,8 @@
 //             result.routes[0].legs.length > 0
 //           ) {
 //             setDirectionsSteps(result.routes[0].legs[0].steps);
+//             // Reset completed steps when new directions are calculated
+//             setCompletedSteps([]);
 //           }
 
 //           console.log("Directions set successfully", result);
@@ -218,6 +224,7 @@
 //     setDirectionsSteps([]);
 //     setShowDirections(false);
 //     setDirections(null);
+//     setCompletedSteps([]);
 //   }, [searchType]);
 
 //   // Function to handle marker drag event
@@ -307,6 +314,7 @@
 //     setDirections(null);
 //     setDirectionsSteps([]);
 //     setShowDirections(false);
+//     setCompletedSteps([]);
 
 //     // Increment reset key to force re-render of components
 //     setResetKey((prevKey) => prevKey + 1);
@@ -343,12 +351,14 @@
 //           setDirections(null);
 //           setDirectionsSteps([]);
 //           setShowDirections(false);
+//           setCompletedSteps([]);
 //         } else if (whereToInput === markerToRemove.name) {
 //           setWhereToInput("");
 //           // If we're removing the destination, also clear directions
 //           setDirections(null);
 //           setDirectionsSteps([]);
 //           setShowDirections(false);
+//           setCompletedSteps([]);
 //         }
 //       }
 
@@ -367,6 +377,29 @@
 //   // Modify the toggleDirections function to control the modal visibility
 //   const toggleDirections = () => {
 //     setDirectionsModalVisible(!directionsModalVisible);
+//   };
+
+//   // Add function to toggle step completion
+//   const toggleStepCompletion = (index) => {
+//     setCompletedSteps((prev) => {
+//       if (prev.includes(index)) {
+//         return prev.filter((i) => i !== index);
+//       } else {
+//         return [...prev, index];
+//       }
+//     });
+//   };
+
+//   // Function to mark all previous steps as completed
+//   const markPreviousStepsCompleted = (index) => {
+//     const newCompletedSteps = [];
+//     for (let i = 0; i <= index; i++) {
+//       if (!completedSteps.includes(i)) {
+//         newCompletedSteps.push(i);
+//       }
+//     }
+
+//     setCompletedSteps((prev) => [...prev, ...newCompletedSteps]);
 //   };
 
 //   // Guest popover content
@@ -457,6 +490,28 @@
 //       </div>
 //     </div>
 //   );
+
+//   // Custom styles for the drawer
+//   const drawerStyles = {
+//     header: {
+//       background: "#f9fafb",
+//       borderBottom: "1px solid #e5e7eb",
+//       padding: "16px 24px",
+//     },
+//     body: {
+//       padding: "0",
+//     },
+//     mask: {
+//       backgroundColor: "rgba(0, 0, 0, 0.45)",
+//     },
+//     content: {
+//       boxShadow:
+//         "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+//     },
+//     wrapper: {
+//       borderRadius: "0",
+//     },
+//   };
 
 //   return (
 //     <div
@@ -809,7 +864,7 @@
 //                 <div className="mt-4">
 //                   <button
 //                     onClick={toggleDirections}
-//                     className="w-full bg-blue-500 text-white px-4 py-2 flex items-center justify-center gap-2 hover:bg-blue-600 transition-colors duration-300"
+//                     className="w-full bg-yellow-500 text-white px-4 py-2 flex items-center justify-center gap-2 hover:bg-yellow-600 transition-colors duration-300"
 //                   >
 //                     View Step-by-Step Directions
 //                   </button>
@@ -824,34 +879,92 @@
 //                 open={directionsModalVisible}
 //                 width={800}
 //                 className="directions-drawer"
+//                 styles={drawerStyles}
 //               >
 //                 {directionsSteps.length > 0 && (
 //                   <div className="directions-container">
+//                     <div className="p-4 bg-gray-50 border-b border-gray-200">
+//                       <div className="flex justify-between items-center">
+//                         <h3 className="font-medium text-lg">
+//                           Navigation Steps
+//                         </h3>
+//                         <button
+//                           className="text-yellow-500 hover:text-yellow-600 text-sm font-medium"
+//                           onClick={() => setCompletedSteps([])}
+//                         >
+//                           Reset Progress
+//                         </button>
+//                       </div>
+//                     </div>
 //                     <List
-//                       size="small"
+//                       size="large"
 //                       dataSource={directionsSteps}
+//                       className="directions-list"
 //                       renderItem={(step, index) => (
-//                         <List.Item className="py-2 border-b border-gray-200 last:border-0">
-//                           <div className="flex items-start gap-2">
-//                             <div className="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0 mt-1">
-//                               {index + 1}
-//                             </div>
+//                         <List.Item
+//                           className={`py-3 px-4 border-b border-gray-200 last:border-0 ${
+//                             completedSteps.includes(index) ? "bg-yellow-50" : ""
+//                           }`}
+//                         >
+//                           <div className="flex items-start gap-3 w-full">
 //                             <div
-//                               dangerouslySetInnerHTML={{
-//                                 __html: step.instructions,
-//                               }}
-//                               className="text-sm text-gray-700"
-//                             />
-//                           </div>
-//                           <div className="text-xs text-gray-500 mt-1 ml-8">
-//                             {step.distance?.text} · {step.duration?.text}
+//                               className={`${
+//                                 completedSteps.includes(index)
+//                                   ? "bg-yellow-500"
+//                                   : "bg-gray-500"
+//                               } text-white w-6 h-6 flex items-center justify-center flex-shrink-0 mt-1`}
+//                               style={{ borderRadius: 0 }}
+//                             >
+//                               {completedSteps.includes(index) ? (
+//                                 <CheckOutlined />
+//                               ) : (
+//                                 index + 1
+//                               )}
+//                             </div>
+//                             <div className="flex-1">
+//                               <div
+//                                 dangerouslySetInnerHTML={{
+//                                   __html: step.instructions,
+//                                 }}
+//                                 className={`text-sm text-gray-700 ${
+//                                   completedSteps.includes(index)
+//                                     ? "line-through text-gray-500"
+//                                     : ""
+//                                 }`}
+//                               />
+//                               <div className="text-xs text-gray-500 mt-1">
+//                                 {step.distance?.text} · {step.duration?.text}
+//                               </div>
+//                               <div className="mt-2 flex justify-between items-center">
+//                                 <Checkbox
+//                                   checked={completedSteps.includes(index)}
+//                                   onChange={() => toggleStepCompletion(index)}
+//                                   className="custom-checkbox"
+//                                 >
+//                                   <span className="text-xs">
+//                                     Mark as completed
+//                                   </span>
+//                                 </Checkbox>
+//                                 {index > 0 &&
+//                                   !completedSteps.includes(index) && (
+//                                     <button
+//                                       onClick={() =>
+//                                         markPreviousStepsCompleted(index - 1)
+//                                       }
+//                                       className="text-xs text-yellow-500 hover:text-yellow-600"
+//                                     >
+//                                       Complete previous steps
+//                                     </button>
+//                                   )}
+//                               </div>
+//                             </div>
 //                           </div>
 //                         </List.Item>
 //                       )}
 //                     />
 //                     {directions?.routes[0]?.legs[0]?.distance &&
 //                       directions?.routes[0]?.legs[0]?.duration && (
-//                         <div className="mt-4 pt-3 border-t border-gray-300">
+//                         <div className="p-4 border-t border-gray-300 bg-gray-50">
 //                           <div className="font-medium text-base">
 //                             Total Distance:{" "}
 //                             {directions.routes[0].legs[0].distance.text}
@@ -859,6 +972,26 @@
 //                           <div className="font-medium text-base">
 //                             Estimated Travel Time:{" "}
 //                             {directions.routes[0].legs[0].duration.text}
+//                           </div>
+//                           <div className="mt-3">
+//                             <div className="w-full bg-gray-200 h-2">
+//                               <div
+//                                 className="bg-yellow-500 h-2"
+//                                 style={{
+//                                   width: `${
+//                                     completedSteps.length > 0
+//                                       ? (completedSteps.length /
+//                                           directionsSteps.length) *
+//                                         100
+//                                       : 0
+//                                   }%`,
+//                                 }}
+//                               ></div>
+//                             </div>
+//                             <div className="text-sm text-gray-600 mt-1">
+//                               {completedSteps.length} of{" "}
+//                               {directionsSteps.length} steps completed
+//                             </div>
 //                           </div>
 //                         </div>
 //                       )}
@@ -889,9 +1022,6 @@
 // };
 
 // export default SearchSection;
-
-"use client";
-
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
   Input,
@@ -933,7 +1063,6 @@ const SearchSection = ({ contact = false }) => {
     pets: 0,
   });
 
-  // Add these new state variables after the existing state declarations
   const [destinationInput, setDestinationInput] = useState("");
   const [startingLocationInput, setStartingLocationInput] = useState("");
   const [whereToInput, setWhereToInput] = useState("");
@@ -942,35 +1071,52 @@ const SearchSection = ({ contact = false }) => {
   const [directions, setDirections] = useState(null);
   const [directionsSteps, setDirectionsSteps] = useState([]);
   const [showDirections, setShowDirections] = useState(false);
-
-  // Add state to track completed steps
   const [completedSteps, setCompletedSteps] = useState([]);
-
-  // Modal state
   const [modalVisible, setModalVisible] = useState(false);
   const [markerToRemove, setMarkerToRemove] = useState(null);
-
-  // Map related states
   const [mapLoaded, setMapLoaded] = useState(false);
   const [map, setMap] = useState(null);
   const [zoom, setZoom] = useState(10);
   const [mapType, setMapType] = useState("terrain");
+
+  // Updated locations: Only the main RV park and nearby attractions
   const [locations, setLocations] = useState([
-    { id: 1, name: "A Step Above RV Park", lat: 36.6259, lng: -93.6485 }, // Shell Knob, MO coordinates
-    // { id: 2, name: "Table Rock Lake", lat: 36.5962, lng: -93.5613 },
-    // { id: 3, name: "Roaring River State Park", lat: 36.5841, lng: -93.8358 },
+    {
+      id: 1,
+      name: "A Step Above RV Park",
+      lat: 36.6259,
+      lng: -93.6485,
+      path: "/rv-park",
+    }, // Main RV Park
+    {
+      id: 2,
+      name: "Table Rock Lake",
+      lat: 36.5959,
+      lng: -93.5708,
+      path: "/attractions/table-rock-lake",
+    }, // Nearby attraction
+    {
+      id: 3,
+      name: "Silver Dollar City",
+      lat: 36.6672,
+      lng: -93.2978,
+      path: "/attractions/silver-dollar-city",
+    }, // Nearby attraction
+    {
+      id: 4,
+      name: "Shell Knob Bridge",
+      lat: 36.6321,
+      lng: -93.6342,
+      path: "/attractions/shell-knob-bridge",
+    }, // Nearby attraction
   ]);
 
-  // Add a new state variable for resetting pins
   const [resetKey, setResetKey] = useState(0);
-
-  // Add a new state variable for the directions modal
   const [directionsModalVisible, setDirectionsModalVisible] = useState(false);
 
   const guestInputRef = useRef(null);
   const dateFormat = "MMM D";
 
-  // Map container style
   const mapContainerStyle = {
     width: "100%",
     height: "400px",
@@ -978,17 +1124,14 @@ const SearchSection = ({ contact = false }) => {
     overflow: "hidden",
   };
 
-  // Center on Shell Knob, MO (Table Rock Lake area)
   const center = {
     lat: 36.6259,
     lng: -93.6485,
   };
 
-  // Calculate total guests for display
   const totalGuests =
     guests.adults + guests.children + (guests.pets > 0 ? 1 : 0);
 
-  // Handle guest count changes
   const updateGuestCount = (type, increment) => {
     setGuests((prev) => ({
       ...prev,
@@ -996,7 +1139,6 @@ const SearchSection = ({ contact = false }) => {
     }));
   };
 
-  // Format date range for display using Day.js
   const formatDateRange = (dates) => {
     if (!dates || dates.length !== 2) return "";
     return `${dayjs(dates[0]).format(dateFormat)} – ${dayjs(dates[1]).format(
@@ -1004,81 +1146,60 @@ const SearchSection = ({ contact = false }) => {
     )}`;
   };
 
-  // Handle scroll for sticky behavior
   useEffect(() => {
     const handleScroll = () => {
       setIsSticky(window.scrollY > 100);
     };
-
     window.addEventListener("scroll", handleScroll);
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Modify the onLoad callback to initialize the map and directions service
   const onLoad = useCallback((map) => {
     setMapLoaded(true);
     setMap(map);
-
-    // Initialize directions service
     if (window.google) {
       setDirectionsService(new window.google.maps.DirectionsService());
     }
   }, []);
 
-  // Function to handle map clicks (add a new marker)
   const handleMapClick = (event) => {
     const lat = event.latLng.lat();
     const lng = event.latLng.lng();
-
-    // Create a new location object
     const newLocation = {
       id: locations.length + 1,
       name: `New Location ${locations.length + 1}`,
       lat: lat,
       lng: lng,
+      path: `/attractions/new-location-${locations.length + 1}`,
     };
 
-    // Get the location name using Geocoder
     const geocoder = new window.google.maps.Geocoder();
     geocoder.geocode({ location: { lat, lng } }, (results, status) => {
       if (status === "OK" && results[0]) {
         const locationName = results[0].formatted_address;
         newLocation.name = locationName;
 
-        // Update the appropriate input field based on search type
         if (searchType === "destination") {
           setDestinationInput(locationName);
         } else if (searchType === "roadtrip") {
-          // For roadtrip, alternate between starting location and where to
           if (roadtripPinCount === 0) {
             setStartingLocationInput(locationName);
             setRoadtripPinCount(1);
           } else {
             setWhereToInput(locationName);
             setRoadtripPinCount(0);
-
-            // If we have both starting and destination locations, calculate directions
             if (startingLocationInput && locationName && directionsService) {
               calculateDirections(startingLocationInput, locationName);
             }
           }
         }
-
-        // Add the new location to the locations array
         setLocations([...locations, newLocation]);
       }
     });
   };
 
-  // Add a function to calculate directions
   const calculateDirections = (origin, destination) => {
-    if (!directionsService) {
-      console.error("Directions service not initialized");
-      return;
-    }
-
+    if (!directionsService) return;
     directionsService.route(
       {
         origin: origin,
@@ -1089,8 +1210,6 @@ const SearchSection = ({ contact = false }) => {
       (result, status) => {
         if (status === window.google.maps.DirectionsStatus.OK) {
           setDirections(result);
-
-          // Extract and store the directions steps
           if (
             result.routes &&
             result.routes.length > 0 &&
@@ -1098,11 +1217,8 @@ const SearchSection = ({ contact = false }) => {
             result.routes[0].legs.length > 0
           ) {
             setDirectionsSteps(result.routes[0].legs[0].steps);
-            // Reset completed steps when new directions are calculated
             setCompletedSteps([]);
           }
-
-          console.log("Directions set successfully", result);
         } else {
           console.error(`Directions request failed: ${status}`);
         }
@@ -1110,7 +1226,6 @@ const SearchSection = ({ contact = false }) => {
     );
   };
 
-  // Add a useEffect to reset inputs when search type changes
   useEffect(() => {
     setDestinationInput("");
     setStartingLocationInput("");
@@ -1122,68 +1237,54 @@ const SearchSection = ({ contact = false }) => {
     setCompletedSteps([]);
   }, [searchType]);
 
-  // Function to handle marker drag event
   const handleMarkerDrag = (event, id) => {
     const lat = event.latLng.lat();
     const lng = event.latLng.lng();
-
-    // Update the location in the locations array
     setLocations((prevLocations) =>
       prevLocations.map((loc) =>
         loc.id === id ? { ...loc, lat: lat, lng: lng } : loc
       )
     );
 
-    // Get the new location name using Geocoder
     const geocoder = new window.google.maps.Geocoder();
     geocoder.geocode({ location: { lat, lng } }, (results, status) => {
       if (status === "OK" && results[0]) {
         const locationName = results[0].formatted_address;
-
-        // Update the location name in the locations array
         setLocations((prevLocations) =>
           prevLocations.map((loc) =>
             loc.id === id ? { ...loc, name: locationName } : loc
           )
         );
 
-        // Find if this is the most recently added marker for destination or roadtrip
         const isLastDestinationMarker =
           searchType === "destination" &&
           id ===
             Math.max(
-              ...locations.filter((loc) => loc.id > 3).map((loc) => loc.id)
+              ...locations.filter((loc) => loc.id > 4).map((loc) => loc.id)
             );
-
         const isStartingLocationMarker =
           searchType === "roadtrip" &&
           id ===
             Math.max(
-              ...locations.filter((loc) => loc.id > 3).map((loc) => loc.id)
+              ...locations.filter((loc) => loc.id > 4).map((loc) => loc.id)
             ) -
               1;
-
         const isWhereToMarker =
           searchType === "roadtrip" &&
           id ===
             Math.max(
-              ...locations.filter((loc) => loc.id > 3).map((loc) => loc.id)
+              ...locations.filter((loc) => loc.id > 4).map((loc) => loc.id)
             );
 
-        // Update the appropriate input field
         if (isLastDestinationMarker) {
           setDestinationInput(locationName);
         } else if (isStartingLocationMarker) {
           setStartingLocationInput(locationName);
-
-          // Recalculate directions if both fields are filled
           if (locationName && whereToInput && directionsService) {
             calculateDirections(locationName, whereToInput);
           }
         } else if (isWhereToMarker) {
           setWhereToInput(locationName);
-
-          // Recalculate directions if both fields are filled
           if (startingLocationInput && locationName && directionsService) {
             calculateDirections(startingLocationInput, locationName);
           }
@@ -1192,33 +1293,50 @@ const SearchSection = ({ contact = false }) => {
     });
   };
 
-  // Add a new function to reset all pins and directions
   const resetAllPins = () => {
-    // Reset all user-added locations (keeping only the default locations with id <= 3)
-    setLocations(locations.filter((loc) => loc.id <= 3));
-
-    // Clear all inputs
+    setLocations([
+      {
+        id: 1,
+        name: "A Step Above RV Park",
+        lat: 36.6259,
+        lng: -93.6485,
+        path: "/rv-park",
+      },
+      {
+        id: 2,
+        name: "Table Rock Lake",
+        lat: 36.5959,
+        lng: -93.5708,
+        path: "/attractions/table-rock-lake",
+      },
+      {
+        id: 3,
+        name: "Silver Dollar City",
+        lat: 36.6672,
+        lng: -93.2978,
+        path: "/attractions/silver-dollar-city",
+      },
+      {
+        id: 4,
+        name: "Shell Knob Bridge",
+        lat: 36.6321,
+        lng: -93.6342,
+        path: "/attractions/shell-knob-bridge",
+      },
+    ]);
     setDestinationInput("");
     setStartingLocationInput("");
     setWhereToInput("");
-
-    // Reset roadtrip state
     setRoadtripPinCount(0);
-
-    // Clear directions
     setDirections(null);
     setDirectionsSteps([]);
     setShowDirections(false);
     setCompletedSteps([]);
-
-    // Increment reset key to force re-render of components
     setResetKey((prevKey) => prevKey + 1);
   };
 
-  // Modify the showRemoveMarkerModal function to allow removing markers even when directions are displayed
   const showRemoveMarkerModal = (id) => {
-    // Only allow removing user-added markers (id > 3)
-    if (id > 3) {
+    if (id > 4) {
       const marker = locations.find((loc) => loc.id === id);
       if (marker) {
         setMarkerToRemove(marker);
@@ -1227,13 +1345,9 @@ const SearchSection = ({ contact = false }) => {
     }
   };
 
-  // Modify the handleRemoveMarkerConfirm function to properly clear directions when needed
   const handleRemoveMarkerConfirm = () => {
     if (markerToRemove) {
-      // Remove the marker from the locations array
       setLocations(locations.filter((loc) => loc.id !== markerToRemove.id));
-
-      // Clear the corresponding input field
       if (
         searchType === "destination" &&
         destinationInput === markerToRemove.name
@@ -1242,62 +1356,46 @@ const SearchSection = ({ contact = false }) => {
       } else if (searchType === "roadtrip") {
         if (startingLocationInput === markerToRemove.name) {
           setStartingLocationInput("");
-          // If we're removing the starting location, also clear directions
           setDirections(null);
           setDirectionsSteps([]);
           setShowDirections(false);
           setCompletedSteps([]);
         } else if (whereToInput === markerToRemove.name) {
           setWhereToInput("");
-          // If we're removing the destination, also clear directions
           setDirections(null);
           setDirectionsSteps([]);
           setShowDirections(false);
           setCompletedSteps([]);
         }
       }
-
-      // Close the modal
       setModalVisible(false);
       setMarkerToRemove(null);
     }
   };
 
-  // Function to handle marker removal cancellation
   const handleRemoveMarkerCancel = () => {
     setModalVisible(false);
     setMarkerToRemove(null);
   };
 
-  // Modify the toggleDirections function to control the modal visibility
   const toggleDirections = () => {
     setDirectionsModalVisible(!directionsModalVisible);
   };
 
-  // Add function to toggle step completion
   const toggleStepCompletion = (index) => {
-    setCompletedSteps((prev) => {
-      if (prev.includes(index)) {
-        return prev.filter((i) => i !== index);
-      } else {
-        return [...prev, index];
-      }
-    });
+    setCompletedSteps((prev) =>
+      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
+    );
   };
 
-  // Function to mark all previous steps as completed
   const markPreviousStepsCompleted = (index) => {
     const newCompletedSteps = [];
     for (let i = 0; i <= index; i++) {
-      if (!completedSteps.includes(i)) {
-        newCompletedSteps.push(i);
-      }
+      if (!completedSteps.includes(i)) newCompletedSteps.push(i);
     }
-
     setCompletedSteps((prev) => [...prev, ...newCompletedSteps]);
   };
 
-  // Guest popover content
   const guestPopoverContent = (
     <div className="p-2 w-64">
       <div className="flex justify-between items-center py-2">
@@ -1326,9 +1424,7 @@ const SearchSection = ({ contact = false }) => {
           </button>
         </div>
       </div>
-
       <div className="border-t border-gray-200 my-2"></div>
-
       <div className="flex justify-between items-center py-2">
         <div>
           <div className="font-medium text-gray-800">CHILDREN</div>
@@ -1355,9 +1451,7 @@ const SearchSection = ({ contact = false }) => {
           </button>
         </div>
       </div>
-
       <div className="border-t border-gray-200 my-2"></div>
-
       <div className="flex justify-between items-center py-2">
         <div>
           <div className="font-medium text-gray-800">Any pets?</div>
@@ -1386,43 +1480,31 @@ const SearchSection = ({ contact = false }) => {
     </div>
   );
 
-  // Custom styles for the drawer
   const drawerStyles = {
     header: {
       background: "#f9fafb",
       borderBottom: "1px solid #e5e7eb",
       padding: "16px 24px",
     },
-    body: {
-      padding: "0",
-    },
-    mask: {
-      backgroundColor: "rgba(0, 0, 0, 0.45)",
-    },
+    body: { padding: "0" },
+    mask: { backgroundColor: "rgba(0, 0, 0, 0.45)" },
     content: {
       boxShadow:
         "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
     },
-    wrapper: {
-      borderRadius: "0",
-    },
+    wrapper: { borderRadius: "0" },
   };
 
   return (
     <div
-      className={` z-50 w-full py-4  bg-cover bg-center`}
+      className="z-50 w-full py-4 bg-cover bg-center"
       style={{
         backgroundImage:
           'url("https://images.unsplash.com/photo-1515876305430-f06edab8282a?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D")',
       }}
     >
-      {/* Gradient Overlay */}
-      {/* <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/70"></div> */}
-
-      {/* Content */}
       <div className="relative z-10 px-4 md:px-8 max-w-[1330px] mx-auto">
         {contact ? (
-          /* Contact Page Breadcrumb */
           <div className="flex flex-col md:flex-row items-start gap-4 max-w-7xl mx-auto bg-white/10 backdrop-blur-lg p-4 shadow-xl border border-white/20">
             <div className="bg-gray-100 py-3 px-6 w-full">
               <Breadcrumb separator="|">
@@ -1439,10 +1521,8 @@ const SearchSection = ({ contact = false }) => {
           </div>
         ) : (
           <div className="items-start gap-4 mx-auto">
-            {/* Tab Selector */}{" "}
-            <div className="md:sticky top-18 z-[999]  bg-white/10 backdrop-blur-lg p-4 shadow-xl border border-white/20 ">
-              {" "}
-              <div className="flex gap-2 mb-4 ">
+            <div className="md:sticky top-18 z-[999] bg-white/10 backdrop-blur-lg p-4 shadow-xl border border-white/20">
+              <div className="flex gap-2 mb-4">
                 <button
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                     searchType === "destination"
@@ -1466,11 +1546,9 @@ const SearchSection = ({ contact = false }) => {
                   </button>
                 </div>
               </div>
-              {/* Main Search Form */}
-              <div className="flex flex-col md:flex-row gap-4 ">
+              <div className="flex flex-col md:flex-row gap-4">
                 {searchType === "destination" ? (
                   <div className="flex flex-col md:flex-row gap-4 flex-1">
-                    {/* Destination Search */}
                     <div className="w-full">
                       <Input
                         placeholder="Search destinations"
@@ -1534,7 +1612,6 @@ const SearchSection = ({ contact = false }) => {
                   </div>
                 ) : (
                   <div className="flex flex-col md:flex-row gap-4 flex-1">
-                    {/* Roadtrip Search */}
                     <div className="w-full">
                       <Input
                         placeholder="Starting location"
@@ -1612,7 +1689,6 @@ const SearchSection = ({ contact = false }) => {
                     </div>
                   </div>
                 )}
-
                 <div className="w-full md:w-auto">
                   <button className="w-full bg-yellow-500 text-white px-6 py-3 flex items-center justify-center gap-2 hover:bg-yellow-600 transition-colors duration-300 h-12 text-base font-medium">
                     Search <SearchOutlined />
@@ -1620,7 +1696,6 @@ const SearchSection = ({ contact = false }) => {
                 </div>
               </div>
             </div>
-            {/* Map Section */}
             <div className="mt-6 bg-white/10 backdrop-blur-lg p-4 shadow-xl border border-white/20">
               <h3 className="text-white text-lg font-medium mb-3">
                 Explore Our Location
@@ -1629,7 +1704,6 @@ const SearchSection = ({ contact = false }) => {
                 googleMapsApiKey={mapKey}
                 onLoad={() => console.log("Script loaded successfully")}
               >
-                {/* Modify the GoogleMap component to include the key prop for forcing re-renders */}
                 <GoogleMap
                   key={resetKey}
                   mapContainerStyle={mapContainerStyle}
@@ -1646,7 +1720,6 @@ const SearchSection = ({ contact = false }) => {
                   onClick={handleMapClick}
                   onLoad={onLoad}
                 >
-                  {/* Render directions if available */}
                   {searchType === "roadtrip" && directions && (
                     <DirectionsRenderer
                       options={{
@@ -1660,22 +1733,26 @@ const SearchSection = ({ contact = false }) => {
                       }}
                     />
                   )}
-
-                  {/* Show all markers regardless of directions being displayed */}
                   {locations.map((location) => (
                     <Marker
                       key={`${location.id}-${resetKey}`}
                       position={{ lat: location.lat, lng: location.lng }}
                       title={location.name}
-                      draggable={true}
+                      draggable={location.id > 4} // Only user-added markers are draggable
                       onDragEnd={(event) =>
                         handleMarkerDrag(event, location.id)
                       }
-                      onClick={() => showRemoveMarkerModal(location.id)}
+                      onClick={() =>
+                        location.id > 4
+                          ? showRemoveMarkerModal(location.id)
+                          : null
+                      }
                       icon={{
                         url:
-                          location.id <= 3
+                          location.id === 1
                             ? "https://maps.google.com/mapfiles/ms/icons/green-dot.png"
+                            : location.id <= 4
+                            ? "https://maps.google.com/mapfiles/ms/icons/yellow-dot.png"
                             : searchType === "roadtrip" &&
                               location.name === startingLocationInput
                             ? "https://maps.google.com/mapfiles/ms/icons/blue-dot.png"
@@ -1684,11 +1761,15 @@ const SearchSection = ({ contact = false }) => {
                             ? "https://maps.google.com/mapfiles/ms/icons/red-dot.png"
                             : "https://maps.google.com/mapfiles/ms/icons/yellow-dot.png",
                       }}
-                    />
+                    >
+                      {/* Wrap Marker in Link for navigation to details page */}
+                      {location.path && (
+                        <Link to={location.path} className="marker-link" />
+                      )}
+                    </Marker>
                   ))}
                 </GoogleMap>
               </LoadScript>
-              {/* Add a reset button in the map controls section */}
               <div className="flex justify-between mt-3">
                 <div className="flex gap-2">
                   <button
@@ -1746,15 +1827,13 @@ const SearchSection = ({ contact = false }) => {
               <div className="mt-3 text-white/80 text-sm">
                 <p>
                   Click on the map to add a marker. Drag markers to reposition
-                  them. Click on a marker to remove it.
+                  them. Click on a marker to remove it (user-added only).
                 </p>
                 <p className="mt-1">
-                  Find A Step Above RV Park and nearby attractions in Shell
-                  Knob, MO.
+                  Explore A Step Above RV Park and nearby attractions like Table
+                  Rock Lake and Silver Dollar City.
                 </p>
               </div>
-
-              {/* Directions Button */}
               {searchType === "roadtrip" && directionsSteps.length > 0 && (
                 <div className="mt-4">
                   <button
@@ -1765,8 +1844,6 @@ const SearchSection = ({ contact = false }) => {
                   </button>
                 </div>
               )}
-
-              {/* Directions Drawer */}
               <Drawer
                 title={`Directions from ${startingLocationInput} to ${whereToInput}`}
                 placement="right"
@@ -1897,8 +1974,6 @@ const SearchSection = ({ contact = false }) => {
           </div>
         )}
       </div>
-
-      {/* Remove Marker Modal */}
       <Modal
         title="Remove Marker"
         open={modalVisible}
