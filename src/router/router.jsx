@@ -225,7 +225,10 @@ export const router = createBrowserRouter([
       },
       { path: "/contact", element: <ContactPage /> },
       { path: "/about", element: <AboutPage /> },
-      { path: "/details/:id", element: <RVDetails campsites={campsiteData} /> },
+      {
+        path: "/reservation-details/:id",
+        element: <RVDetails campsites={campsiteData} />,
+      },
       {
         path: "/checkout/:id",
         element: <RVCheckout campsites={campsiteData} />,
