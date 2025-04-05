@@ -2,16 +2,14 @@ import React from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { useViewRvCampsiteQuery } from "../../services/api/pages/rvCampsitesSlice";
 
-const RVDetails = ({ campsites }) => {
+const RVDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const campsite = campsites.find((c) => c.id === parseInt(id)) || campsites[0];
 
   const { data: rvCampsitesDetails, isError } = useViewRvCampsiteQuery({ id });
 
   const rvCampsitesDetailsData = rvCampsitesDetails?.payload;
 
-  console.log(rvCampsitesDetailsData, "rvCampsitesDetailsData");
   if (isError) {
     return <Navigate to={"/reservation"} replace />;
   }

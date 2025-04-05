@@ -11,7 +11,6 @@ const RVOptions = ({ campsites }) => {
   const { data: reservation, isLoading: reservationLoading } =
     useGetRvCampsitesQuery();
   const reservationData = reservation?.payload;
-  console.log(reservationData, "reservationData");
 
   const { data: localAttraction, isLoading } = useGetLocalAttractionsQuery();
   const localAttractionData = localAttraction?.payload;

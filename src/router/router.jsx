@@ -193,6 +193,7 @@ import Home from "../pages/Home/Home";
 import ReservationPage from "../pages/Reservation/ReservationPage";
 import RVCheckout from "../pages/RVcheckout/RVCheckout";
 import RVDetails from "../pages/RVdetails/RVDetails";
+import RVParkPage from "../pages/RVdetails/RVParkPage";
 
 export default campsiteData;
 
@@ -231,9 +232,9 @@ export const router = createBrowserRouter([
       },
       {
         path: "/checkout/:id",
-        element: <RVCheckout campsites={campsiteData} />,
+        element: <RVCheckout />,
       },
-      { path: "/rv-park", element: <RVDetails campsites={campsiteData} /> },
+      { path: "/rv-park", element: <RVParkPage /> },
     ],
   },
 ]);
