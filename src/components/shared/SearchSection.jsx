@@ -1781,7 +1781,7 @@ const SearchSection = ({ contact = false }) => {
                   </div>
                 )}
               </LoadScript>
-              <div className="flex justify-between mt-3">
+              <div className="flex justify-between flex-wrap gap-2 mt-3">
                 <div className="flex gap-2">
                   <button
                     className={`px-3 py-1 text-xs rounded ${

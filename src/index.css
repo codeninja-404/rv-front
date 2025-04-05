@@ -1,5 +1,24 @@
 @import url("https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&family=Yeseva+One&display=swap");
 @import "tailwindcss";
+
+::-webkit-scrollbar {
+  width: 8px; /* width of the scrollbar */
+  height: 5px; /* width of the scrollbar */
+}
+
+::-webkit-scrollbar-track {
+  background: #dedede00;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #eca900;
+  border-radius: 4px; /* roundness of the thumb */
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ff9203;
+}
+
 @theme {
   --font-jost: "Jost", sans-serif;
   --font-yeseva-one: "Yeseva One", cursive;
