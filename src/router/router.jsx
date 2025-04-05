@@ -181,16 +181,19 @@
 //   },
 // ]);
 import { createBrowserRouter } from "react-router-dom";
+import { campsiteData } from "../data"; // Import centralized data
 import RootLayout from "../layouts/RootLayout";
-import Home from "../pages/Home/Home";
-import ErrorPage from "../pages/ErrorPage/ErrorPage";
-import ReservationPage from "../pages/Reservation/ReservationPage";
+import AboutPage from "../pages/About/AboutPage";
+import AdventureAndPeaceDetailsPage from "../pages/Attractions/AdventureAndPeaceDetailsPage";
+import AdventureAndPeacePage from "../pages/Attractions/AdventureAndPeacePage";
 import AttractionPage from "../pages/Attractions/AttractionPage";
 import ContactPage from "../pages/Contact/ContactPage";
-import AboutPage from "../pages/About/AboutPage";
-import RVDetails from "../pages/RVdetails/RVDetails";
+import ErrorPage from "../pages/ErrorPage/ErrorPage";
+import Home from "../pages/Home/Home";
+import ReservationPage from "../pages/Reservation/ReservationPage";
 import RVCheckout from "../pages/RVcheckout/RVCheckout";
-import { campsiteData } from "../data"; // Import centralized data
+import RVDetails from "../pages/RVdetails/RVDetails";
+import RVParkPage from "../pages/RVdetails/RVParkPage";
 
 export default campsiteData;
 
@@ -213,14 +216,25 @@ export const router = createBrowserRouter([
         path: "/attractions/:attractionId",
         element: <AttractionPage campsites={campsiteData} />,
       },
+      {
+        path: "/adventure-and-peace",
+        element: <AdventureAndPeacePage />,
+      },
+      {
+        path: "/adventure-and-peace/:id",
+        element: <AdventureAndPeaceDetailsPage />,
+      },
       { path: "/contact", element: <ContactPage /> },
       { path: "/about", element: <AboutPage /> },
-      { path: "/details/:id", element: <RVDetails campsites={campsiteData} /> },
+      {
+        path: "/reservation-details/:id",
+        element: <RVDetails campsites={campsiteData} />,
+      },
       {
         path: "/checkout/:id",
-        element: <RVCheckout campsites={campsiteData} />,
+        element: <RVCheckout />,
       },
-      { path: "/rv-park", element: <RVDetails campsites={campsiteData} /> },
+      { path: "/rv-park", element: <RVParkPage /> },
     ],
   },
 ]);
