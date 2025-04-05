@@ -26,17 +26,17 @@
 
 // export default Home;
 import React from "react";
-import Hero from "./components/Hero";
-import Features from "./components/Features";
 import SearchSection from "../../components/shared/SearchSection";
-import RVActivities from "./components/RVActivities";
-import LocalAttractionSlider from "./components/LocalAttractionSlider";
 import SubscribeSection from "../../components/shared/SubscribeSection";
+import Features from "./components/Features";
+import Hero from "./components/Hero";
+import LocalAttractionSlider from "./components/LocalAttractionSlider";
+import RVActivities from "./components/RVActivities";
 
 const Home = ({ campsites }) => {
   return (
     <div>
-      <Hero campsites={campsites} />
+      <Hero />
       <Features campsites={campsites} />
       <SearchSection />
       <RVActivities campsites={campsites} />

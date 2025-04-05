@@ -117,6 +117,18 @@ export const campsiteData = [
 export const attractionsData = [
   {
     id: 1,
+    name: "Table Rock Lake",
+    description:
+      "Table Rock Lake is a sprawling reservoir renowned for its crystal-clear waters and scenic beauty. Spanning over 43,000 acres, it’s a paradise for boating, fishing, and swimming. With numerous coves and inlets, visitors can explore by kayak or enjoy waterside picnics along its 800 miles of shoreline. The lake’s vibrant ecosystem also makes it a hotspot for bass fishing tournaments.",
+    image:
+      "https://i0.wp.com/artofrv.com/wp-content/uploads/2019/08/TR_TableRockLake-1.jpg?resize=1024%2C768&ssl=1",
+    location: "Shell Knob, MO",
+    coordinates: { lat: 36.6323, lng: -93.5774 },
+    proximity: "3 miles north of A Step Above RV Park",
+    path: "/attractions/table-rock-lake",
+  },
+  {
+    id: 2,
     name: "Crystal Lake",
     description:
       "Crystal Lake is a tranquil haven located in the Northern Trails region. Encircled by towering pines and smooth granite outcrops, it's ideal for kayaking, paddleboarding, and peaceful fishing experiences. Early mornings often greet visitors with misty waters and the distant calls of loons, creating an ethereal start to your day.",
@@ -128,7 +140,7 @@ export const attractionsData = [
     path: "/attractions/crystal-lake",
   },
   {
-    id: 2,
+    id: 3,
     name: "Pinewood Falls",
     description:
       "Hidden within the heart of Western Ridge, Pinewood Falls is a stunning natural waterfall that tumbles down through mossy rocks and dense forest canopies. A moderate hiking trail leads you to this majestic sight, with several scenic overlooks along the way. Bring your camera—this is a local favorite for nature photography.",
@@ -140,7 +152,7 @@ export const attractionsData = [
     path: "/attractions/pinewood-falls",
   },
   {
-    id: 3,
+    id: 4,
     name: "Stargazer Peak",
     description:
       "At the summit of the Eastern Summit range, Stargazer Peak offers panoramic views of the surrounding valleys by day, and a dazzling sky filled with constellations at night. A small observatory deck with seating makes this a favorite for campers and photographers alike.",
@@ -152,19 +164,19 @@ export const attractionsData = [
     path: "/attractions/stargazer-peak",
   },
   {
-    id: 4,
+    id: 5,
     name: "Hidden Cove Beach",
     description:
       "Tucked away on the Southern Coast, Hidden Cove Beach is a secluded shoreline with powdery sand and pristine turquoise water. Great for a relaxing beach day, paddle boarding, or reading under a shady tree. It’s also an excellent spot for a romantic sunset walk.",
     image:
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80",
+      "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1b/70/c8/74/photo0jpg.jpg?w=700&h=400&s=1",
     location: "Southern Coast",
     coordinates: { lat: 36.6109, lng: -93.6428 },
     proximity: "7 miles south of the campsite",
     path: "/attractions/hidden-cove-beach",
   },
   {
-    id: 5,
+    id: 6,
     name: "Silver Dollar City",
     description:
       "Step back in time at Silver Dollar City, an award-winning 1880s-themed amusement park located in the heart of the Ozarks. Featuring over 40 thrilling rides and attractions, live entertainment, artisan demonstrations, and seasonal festivals, it's a must-visit for families and adventure seekers. From heart-pounding roller coasters like Time Traveler to homestyle cooking at Molly’s Mill Restaurant, there’s something for everyone.",

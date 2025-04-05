@@ -1,5 +1,7 @@
-import React, { useState, useCallback } from "react";
 import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
+import { Spin } from "antd";
+import React, { useCallback, useState } from "react";
+import { useGetContactQuery } from "../../services/api/settings/contactSlice";
 
 const MapSection = () => {
   const [mapLoaded, setMapLoaded] = useState(false);
@@ -23,8 +25,12 @@ const MapSection = () => {
     lat: 37.7749,
     lng: -119.4194,
   };
+  const { data: contactInformation, isLoading: contactInformationLoading } =
+    useGetContactQuery();
+  const contactInformationData = contactInformation?.payload[0];
 
-  const mapKey = import.meta.env.VITE_MAP_KEY;
+  const mapKey =
+    contactInformationData?.googleApiKey || import.meta.env.VITE_MAP_KEY;
 
   // Callback when the map script is loaded
   const onLoad = useCallback(() => {
@@ -58,7 +64,7 @@ const MapSection = () => {
       <div className="max-w-7xl mx-auto">
         {/* Map */}
         <LoadScript googleMapsApiKey={mapKey} onLoad={onLoad}>
-          {mapLoaded ? (
+          {mapLoaded || !contactInformationLoading ? (
             <GoogleMap
               mapContainerStyle={mapContainerStyle}
               center={center}
@@ -88,7 +94,10 @@ const MapSection = () => {
             </GoogleMap>
           ) : (
             <div className="w-full h-[500px] bg-gray-200 rounded-lg flex items-center justify-center shadow-lg">
-              <p className="text-gray-600">Map is loading...</p>
+              <p className="text-gray-600">
+                {" "}
+                <Spin />
+              </p>
             </div>
           )}
         </LoadScript>
