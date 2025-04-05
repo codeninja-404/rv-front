@@ -9,7 +9,7 @@ const ReservationPage = ({ campsites }) => {
     <div>
       <SearchSection />
       <RVOptions campsites={campsites} />
-      <BookingForm campsites={campsites} />
+      {/* <BookingForm campsites={campsites} /> */}
       <SubscribeSection />
     </div>
   );

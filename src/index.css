@@ -37,6 +37,10 @@ h3 {
   font-family: var(--font-yeseva-one); /* Apply Yeseva One to headers */
 }
 
+button {
+  @apply !text-white;
+}
+
 .ant-input {
   @apply rounded-none;
 }

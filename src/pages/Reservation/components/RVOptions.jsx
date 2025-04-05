@@ -42,7 +42,7 @@ const RVOptions = ({ campsites }) => {
                   <img
                     src={reservation?.image}
                     alt={reservation?.title}
-                    className="w-full h-80 object-cover"
+                    className="w-full h-full object-cover"
                   />
                 </div>
                 <div className="w-full md:w-1/2 p-6 flex flex-col justify-between">
@@ -101,7 +101,7 @@ const RVOptions = ({ campsites }) => {
                       }
                       className="bg-yellow-500 text-white px-6 py-2 font-medium hover:bg-yellow-600 transition-colors duration-200 border-2 border-yellow-500"
                     >
-                      Book Now
+                      View Details
                     </button>
                   </div>
                 </div>
