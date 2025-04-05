@@ -9,7 +9,27 @@ const contactApiSlice = apiSlice.injectEndpoints({
       }),
       providesTags: ["CONTACT"],
     }),
+
+    createContact: build.mutation({
+      query: (data) => ({
+        url: `contact-user`,
+        method: "POST",
+        body: data,
+      }),
+    }),
+
+    createSubscription: build.mutation({
+      query: (data) => ({
+        url: `subscribe`,
+        method: "POST",
+        body: data,
+      }),
+    }),
   }),
 });
 
-export const { useGetContactQuery } = contactApiSlice;
+export const {
+  useGetContactQuery,
+  useCreateContactMutation,
+  useCreateSubscriptionMutation,
+} = contactApiSlice;

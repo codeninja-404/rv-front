@@ -1,6 +1,7 @@
+import { Input, message } from "antd";
 import { useEffect, useState } from "react";
-import { Input } from "antd";
 import { FaArrowRight } from "react-icons/fa";
+import { useCreateSubscriptionMutation } from "../../services/api/settings/contactSlice";
 
 const SubscribeSection = () => {
   const [mounted, setMounted] = useState(false);
@@ -11,10 +12,23 @@ const SubscribeSection = () => {
     setMounted(true);
   }, []);
 
-  const handleSubscribe = () => {
-    if (email) {
-      console.log("Subscribed with email:", email);
-      setEmail(""); // Clear input after submission
+  const [createSubscription, { isLoading }] = useCreateSubscriptionMutation();
+
+  const handleSubscribe = async () => {
+    if (!email) {
+      message.info("Email is required!");
+      return;
+    }
+    try {
+      const response = await createSubscription({ email }).unwrap();
+      if (response?.success) {
+        message.success(response?.message || "Subscribed successfully");
+        setEmail("");
+      } else {
+        message.error(response?.message || "Something went wrong");
+      }
+    } catch (error) {
+      message.error(error?.data?.message || "Something went wrong");
     }
   };
 
@@ -56,7 +70,8 @@ const SubscribeSection = () => {
                 onClick={handleSubscribe}
                 className="bg-yellow-500 text-white px-6 py-3 flex items-center justify-center gap-2  hover:bg-yellow-600 transition-colors duration-300 h-12 text-base font-medium"
               >
-                Subscribe <FaArrowRight />
+                {isLoading ? "Subscribing..." : "Subscribe"}
+                <FaArrowRight />
               </button>
             </div>
           </div>

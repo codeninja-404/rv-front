@@ -1,18 +1,62 @@
+import { Form, Input, Spin, message, Button } from "antd";
 import React from "react";
-import { Input, Button } from "antd";
 import {
   FaArrowRight,
-  FaPhone,
-  FaMapMarkerAlt,
   FaEnvelope,
-  FaFacebookF,
+  FaFacebook,
   FaInstagram,
-  FaLink,
+  FaLinkedin,
+  FaMapMarkerAlt,
+  FaPhone,
+  FaTwitter,
+  FaYoutube,
 } from "react-icons/fa";
+
+import {
+  useGetContactQuery,
+  useCreateContactMutation,
+} from "../../../services/api/settings/contactSlice";
+import { useGetSocialMediaQuery } from "../../../services/api/settings/socialMediaSlice";
 
 const { TextArea } = Input;
 
 const ContactForm = () => {
+  const [form] = Form.useForm();
+  const { data: contactInformation, isLoading: contactInformationLoading } =
+    useGetContactQuery();
+  const contactInformationData = contactInformation?.payload[0];
+
+  const { data: socialMedia, isLoading: socialMediaLoading } =
+    useGetSocialMediaQuery();
+  const socialMediaData = socialMedia?.payload[0];
+
+  const [createContact, { isLoading: createContactLoading }] =
+    useCreateContactMutation();
+
+  const handleSubmit = async (values) => {
+    console.log(values);
+
+    try {
+      const response = await createContact(values).unwrap();
+      if (response?.success) {
+        message.success(response?.message || "Message sent successfully");
+        form.resetFields();
+      } else {
+        message.error(response?.message || "Something went wrong");
+      }
+    } catch (error) {
+      message.error(error?.data?.message || "Something went wrong");
+    }
+  };
+
+  if (contactInformationLoading || socialMediaLoading) {
+    return (
+      <div className="flex justify-center items-center h-[40vh]">
+        <Spin />
+      </div>
+    );
+  }
+
   return (
     <div className="bg-white py-12 px-6 max-w-7xl mx-auto">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
@@ -23,61 +67,73 @@ const ContactForm = () => {
           </p>
           <h1 className="text-4xl font-bold mt-2 mb-6">Send us a Message</h1>
 
-          <form className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Name */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Name
-                </label>
-                <Input placeholder="Enter Your Name" size="large" />
-              </div>
+          <Form
+            layout="vertical"
+            form={form}
+            onFinish={handleSubmit}
+            className="grid grid-cols-1 md:grid-cols-2 gap-4"
+          >
+            <Form.Item
+              name="name"
+              label="Name"
+              rules={[{ required: true, message: "Name is required!" }]}
+            >
+              <Input placeholder="Enter Your Name" size="large" />
+            </Form.Item>
 
-              {/* Phone Number */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Phone Number
-                </label>
-                <Input type="tel" placeholder="Phone Number" size="large" />
-              </div>
+            <Form.Item
+              name="phone"
+              label="Phone"
+              rules={[{ required: true, message: "Phone is required!" }]}
+            >
+              <Input
+                type="number"
+                placeholder="Enter Your Phone Number"
+                size="large"
+              />
+            </Form.Item>
 
-              {/* Email */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Email
-                </label>
-                <Input
-                  type="email"
-                  placeholder="Enter Your Email"
-                  size="large"
-                />
-              </div>
+            <Form.Item
+              name="email"
+              label="Email"
+              rules={[{ required: true, message: "Email is required!" }]}
+            >
+              <Input placeholder="Enter Your Email" size="large" />
+            </Form.Item>
 
-              {/* Subject */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Subject
-                </label>
-                <Input placeholder="Message Title" size="large" />
-              </div>
-            </div>
+            <Form.Item
+              name="subject"
+              label="Subject"
+              rules={[{ required: true, message: "Subject is required!" }]}
+            >
+              <Input placeholder="Enter Your Subject" size="large" />
+            </Form.Item>
 
-            {/* Message */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700">
-                Message
-              </label>
-              <TextArea rows={5} placeholder="Write Message" size="large" />
-            </div>
+            <Form.Item
+              name="message"
+              label="Message"
+              rules={[{ required: true, message: "Message is required!" }]}
+              className="col-span-2"
+            >
+              <Input.TextArea
+                rows={4}
+                placeholder="Enter Your Message"
+                size="large"
+              />
+            </Form.Item>
 
-            {/* Send Message Button */}
-
-            <div className=" flex items-center justify-end mt-8">
-              <button className="bg-yellow-500 text-white px-8 py-3 flex items-center gap-3  hover:bg-yellow-600 transition-colors duration-300 text-base font-medium">
-                Send Message <FaArrowRight />
-              </button>
-            </div>
-          </form>
+            <Form.Item className="col-span-2 ml-auto flex justify-end">
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={createContactLoading}
+                size="large"
+                className="!bg-yellow-500 hover:!bg-yellow-600 !text-black"
+              >
+                {createContactLoading ? "Sending..." : "Send Message"}
+              </Button>
+            </Form.Item>
+          </Form>
         </div>
 
         {/* Right - Contact Info Section */}
@@ -87,14 +143,16 @@ const ContactForm = () => {
           {/* Phone */}
           <div className="flex items-center gap-3 mb-4">
             <FaPhone className="text-yellow-500 text-lg" />
-            <span className="text-gray-700 text-lg">5432-123-456</span>
+            <span className="text-gray-700 text-lg">
+              {contactInformationData?.phoneNumber}
+            </span>
           </div>
 
           {/* Address */}
           <div className="flex items-start gap-3 mb-4">
             <FaMapMarkerAlt className="text-yellow-500 text-lg mt-1" />
             <span className="text-gray-700 text-lg">
-              4th Floor, Tower C, Churchgate Plaza, Abuja, 900211
+              {contactInformationData?.address}
             </span>
           </div>
 
@@ -102,24 +160,65 @@ const ContactForm = () => {
           <div className="flex items-center gap-3 mb-6">
             <FaEnvelope className="text-yellow-500 text-lg" />
             <span className="text-gray-700 text-lg">
-              stepabovervpark@gmail.com
+              {contactInformationData?.email}
             </span>
           </div>
 
           {/* Social Media Links */}
           <h3 className="text-2xl font-semibold mb-3">Social Media Links</h3>
-          <div className="flex gap-4">
+          <div className="flex gap-4 flex-wrap">
             <a
-              href="#"
-              className="text-yellow-500 text-2xl hover:text-yellow-600"
+              href={socialMediaData?.facebookLink}
+              target="_blank"
+              className="flex items-center gap-2"
             >
-              <FaFacebookF />
+              <div className="w-6 h-6 bg-yellow-600 rounded-full flex items-center justify-center">
+                <FaFacebook className="text-black" />
+              </div>
+              <span>Facebook</span>
             </a>
             <a
-              href="#"
-              className="text-yellow-500 text-2xl hover:text-yellow-600"
+              href={socialMediaData?.instagramLink}
+              target="_blank"
+              className="flex items-center gap-2"
             >
-              <FaInstagram />
+              <div className="w-6 h-6 bg-yellow-600 rounded-full flex items-center justify-center">
+                <FaInstagram className="text-black" />
+              </div>
+              <span>Instagram</span>
+            </a>
+
+            <a
+              href={socialMediaData?.twitterLink}
+              target="_blank"
+              className="flex items-center gap-2"
+            >
+              <div className="w-6 h-6 bg-yellow-600 rounded-full flex items-center justify-center">
+                <FaTwitter className="text-black" />
+              </div>
+              <span>Twitter</span>
+            </a>
+
+            <a
+              href={socialMediaData?.linkedinLink}
+              target="_blank"
+              className="flex items-center gap-2"
+            >
+              <div className="w-6 h-6 bg-yellow-600 rounded-full flex items-center justify-center">
+                <FaLinkedin className="text-black" />
+              </div>
+              <span>Linkedin</span>
+            </a>
+
+            <a
+              href={socialMediaData?.youtubeLink}
+              target="_blank"
+              className="flex items-center gap-2"
+            >
+              <div className="w-6 h-6 bg-yellow-600 rounded-full flex items-center justify-center">
+                <FaYoutube className="text-black" />
+              </div>
+              <span>Youtube</span>
             </a>
           </div>
         </div>
