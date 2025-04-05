@@ -1,6 +1,5 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { campsiteData } from "../../../data";
 
 const RVOptions = ({ campsites }) => {
   const navigate = useNavigate();
