@@ -6,9 +6,6 @@ const whyChooseUsSlice = apiSlice.injectEndpoints({
       query: () => ({
         url: `get-why-choose-us`,
         method: "GET",
-        headers: {
-          "x-source": "frontend",
-        },
       }),
       providesTags: ["WhyChooseUs"],
     }),

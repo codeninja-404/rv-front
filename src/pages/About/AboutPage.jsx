@@ -1,12 +1,11 @@
-"use client";
-
+import { Spin } from "antd";
 import { useEffect, useState } from "react";
+import { useGetAboutUsQuery } from "../../services/api/pages/aboutUsSlice";
 import {
-  GiCampfire,
-  GiCompass,
-  GiMapleLeaf,
-  GiMountainCave,
-} from "react-icons/gi";
+  useGetOurJourneyItemsQuery,
+  useGetOurJourneyQuery,
+} from "../../services/api/pages/ourJourneySlice";
+import { useGetWhyChooseUsQuery } from "../../services/api/pages/whyChooseUsSlice";
 
 const AboutPage = () => {
   const [isVisible, setIsVisible] = useState({
@@ -30,38 +29,39 @@ const AboutPage = () => {
       });
     };
 
-    // Initial check
     handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const aboutSections = [
-    {
-      icon: <GiCompass className="text-yellow-500 text-4xl" />,
-      title: "Our Vision",
-      description:
-        "We aim to be the premier RV park destination, offering a perfect blend of nature, comfort, and adventure for every traveler.",
-    },
-    {
-      icon: <GiCampfire className="text-yellow-500 text-4xl" />,
-      title: "True RV Living",
-      description:
-        "Experience the joy of RV camping with scenic sites, modern amenities, and a warm community atmosphere.",
-    },
-    {
-      icon: <GiMountainCave className="text-yellow-500 text-4xl" />,
-      title: "Explore & Unwind",
-      description:
-        "From hiking trails to serene lakes, our RV park is your gateway to outdoor adventure and relaxation.",
-    },
-    {
-      icon: <GiMapleLeaf className="text-yellow-500 text-4xl" />,
-      title: "Eco-Conscious",
-      description:
-        "We're committed to sustainable practices, ensuring our park preserves the natural beauty for future generations.",
-    },
-  ];
+  const { data: aboutUs, isLoading: aboutUsLoading } = useGetAboutUsQuery();
+  const aboutUsData = aboutUs?.payload[0];
+
+  const { data: ourJourney, isLoading: ourJourneyLoading } =
+    useGetOurJourneyQuery();
+  const ourJourneyData = ourJourney?.payload[0];
+
+  const { data: ourJourneyItems, isLoading: ourJourneyItemsLoading } =
+    useGetOurJourneyItemsQuery();
+  const ourJourneyItemsData = ourJourneyItems?.payload;
+
+  const { data: whyChooseUs, isLoading: whyChooseUsLoading } =
+    useGetWhyChooseUsQuery();
+
+  const whyChooseUsData = whyChooseUs?.payload;
+
+  if (
+    aboutUsLoading ||
+    ourJourneyLoading ||
+    ourJourneyItemsLoading ||
+    whyChooseUsLoading
+  ) {
+    return (
+      <div className="flex justify-center items-center h-[40vh]">
+        <Spin />
+      </div>
+    );
+  }
 
   return (
     <div className="bg-white">
@@ -78,22 +78,19 @@ const AboutPage = () => {
             <div>
               <div className="w-24 h-1 bg-yellow-500 mb-8"></div>
               <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-                Welcome to Wilderness RV Park
+                {aboutUsData?.title}
               </h1>
               <p className="text-lg text-gray-300 leading-relaxed mb-8">
-                Nestled in the heart of nature, Wilderness RV Park offers RV
-                travelers a luxurious escape with modern amenities, breathtaking
-                views, and endless outdoor activities. Discover the perfect spot
-                to park, unwind, and explore.
+                {aboutUsData?.description}
               </p>
               <button className="bg-yellow-500 text-gray-900 px-8 py-3 font-medium hover:bg-yellow-400 transition-colors duration-300">
                 DISCOVER MORE
               </button>
             </div>
-            <div className="relative h-[400px] md:h-[500px] overflow-hidden border-8 border-white">
+            <div className="relative h-[400px] md:h-full max-h-[500px] overflow-hidden border-8 border-white">
               <img
-                src="https://img.freepik.com/free-photo/couple-love-sitting-camping-chairs-enjoying-beautiful-weather-romantic-atmosphere_482257-11055.jpg?t=st=1743282160~exp=1743285760~hmac=9034f794cc0c7e1f55d89460317b878b152b7eb7ea6805df5f6d1d18258dde82&w=826"
-                alt="RV Park Landscape"
+                src={aboutUsData?.image}
+                alt={aboutUsData?.title}
                 className="absolute inset-0 w-full h-full object-cover"
               />
             </div>
@@ -116,49 +113,33 @@ const AboutPage = () => {
                 <div className="sticky top-24">
                   <div className="w-24 h-1 bg-yellow-500 mb-8"></div>
                   <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-8">
-                    Our Journey
+                    {ourJourneyData?.title}
                   </h2>
                   <p className="text-gray-600 leading-relaxed text-lg mb-6">
-                    Since opening our gates in 2015, Wilderness RV Park has
-                    grown from a single site in the Rocky Mountains to a network
-                    of 20 premier RV parks across the U.S.
-                  </p>
-                  <p className="text-gray-600 leading-relaxed text-lg mb-8">
-                    Our founder, a lifelong RV enthusiast, envisioned a place
-                    where travelers could experience the freedom of the open
-                    road while enjoying the comforts of a well-equipped park.
-                    Today, we're proud to offer RV campers a home away from
-                    home, surrounded by nature's finest landscapes.
+                    {ourJourneyData?.description}
                   </p>
                 </div>
               </div>
               <div className="md:w-1/2 space-y-8">
-                <div className="relative h-[300px] overflow-hidden border-l-8 border-yellow-500 pl-8">
-                  <img
-                    src="https://images.unsplash.com/photo-1501706362039-c06b2d715385?q=80&w=1470&auto=format&fit=crop"
-                    alt="RV park in the Rocky Mountains"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute bottom-0 left-8 right-0 bg-white p-4">
-                    <p className="text-gray-900 font-medium">
-                      Our first RV park in the Rocky Mountains, established in
-                      2015.
-                    </p>
-                  </div>
-                </div>
-                <div className="relative h-[300px] overflow-hidden border-l-8 border-yellow-500 pl-8">
-                  <img
-                    src="https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?q=80&w=1470&auto=format&fit=crop"
-                    alt="RV park expansion"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute bottom-0 left-8 right-0 bg-white p-4">
-                    <p className="text-gray-900 font-medium">
-                      Expanding to 20 locations across the United States by
-                      2023.
-                    </p>
-                  </div>
-                </div>
+                {ourJourneyItemsData?.map((ourJourneyItem) => {
+                  return (
+                    <div
+                      key={ourJourneyItem?._id}
+                      className="relative h-[300px] overflow-hidden border-l-8 border-yellow-500 pl-8"
+                    >
+                      <img
+                        src={ourJourneyItem?.image}
+                        alt={ourJourneyItem?.title}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute bottom-0 left-8 right-0 bg-white p-4">
+                        <p className="text-gray-900 font-medium">
+                          {ourJourneyItem?.title}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -186,30 +167,40 @@ const AboutPage = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0">
-              {aboutSections.map((section, index) => (
-                <div
-                  key={index}
-                  className={`p-8 flex flex-col items-start text-left border border-gray-200 hover:bg-white hover:shadow-xl transition-all duration-300 ${
-                    index % 2 === 0 ? "bg-white" : "bg-gray-50"
-                  }`}
-                  style={{ transitionDelay: `${index * 100}ms` }}
-                >
-                  <div className="mb-6 p-4 bg-[#2a2a2a]">
-                    <div className="text-yellow-500 text-4xl">
-                      {section.icon}
+            {whyChooseUsLoading ? (
+              <div className="flex justify-center items-center h-[40vh]">
+                <Spin />
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0">
+                {whyChooseUsData?.map((section, index) => (
+                  <div
+                    key={index}
+                    className={`p-8 flex flex-col items-start text-left border border-gray-200 hover:bg-white hover:shadow-xl transition-all duration-300 ${
+                      index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                    }`}
+                    style={{ transitionDelay: `${index * 100}ms` }}
+                  >
+                    <div className="mb-6 p-4 bg-[#2a2a2a]">
+                      <div className="text-yellow-500 text-4xl">
+                        <img
+                          src={section?.image}
+                          alt={section?.title}
+                          className="w-14 h-14"
+                        />
+                      </div>
                     </div>
+                    <h3 className="text-2xl font-bold mb-4 text-gray-900">
+                      {section.title}
+                    </h3>
+                    <p className="text-gray-600 leading-relaxed">
+                      {section.description}
+                    </p>
+                    <div className="mt-6 w-12 h-1 bg-yellow-500"></div>
                   </div>
-                  <h3 className="text-2xl font-bold mb-4 text-gray-900">
-                    {section.title}
-                  </h3>
-                  <p className="text-gray-600 leading-relaxed">
-                    {section.description}
-                  </p>
-                  <div className="mt-6 w-12 h-1 bg-yellow-500"></div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>

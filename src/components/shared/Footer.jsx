@@ -9,7 +9,7 @@ import {
   FaPhoneAlt,
   FaTwitter,
   FaYoutube,
-} from "react-icons/fa"; // Importing specific icons from react-icons
+} from "react-icons/fa";
 import { useGetContactQuery } from "../../services/api/settings/contactSlice";
 import { useGetSiteConfigurationQuery } from "../../services/api/settings/siteConfigurationSlice";
 import { useGetSocialMediaQuery } from "../../services/api/settings/socialMediaSlice";

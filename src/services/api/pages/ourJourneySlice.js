@@ -7,7 +7,6 @@ const ourJourneySlice = apiSlice.injectEndpoints({
         url: `our-journey`,
         method: "GET",
       }),
-      transformResponse: (response) => response.payload[0],
       providesTags: ["OurJourney"],
     }),
 
@@ -15,9 +14,6 @@ const ourJourneySlice = apiSlice.injectEndpoints({
       query: () => ({
         url: `our-journey-item`,
         method: "GET",
-        headers: {
-          "x-source": "frontend",
-        },
       }),
       providesTags: ["OurJourneyItems"],
     }),
