@@ -6,13 +6,19 @@ const rvCampsitesSlice = apiSlice.injectEndpoints({
       query: () => ({
         url: `get-rv-campsites`,
         method: "GET",
-        headers: {
-          "x-source": "frontend",
-        },
+      }),
+      providesTags: ["RvCampsites"],
+    }),
+
+    viewRvCampsite: build.query({
+      query: ({ id }) => ({
+        url: `view-rv-campsites/${id}`,
+        method: "GET",
       }),
       providesTags: ["RvCampsites"],
     }),
   }),
 });
 
-export const { useGetRvCampsitesQuery } = rvCampsitesSlice;
+export const { useGetRvCampsitesQuery, useViewRvCampsiteQuery } =
+  rvCampsitesSlice;

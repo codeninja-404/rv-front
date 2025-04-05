@@ -6,9 +6,6 @@ const rvExperienceSlice = apiSlice.injectEndpoints({
       query: () => ({
         url: `get-rv-experiences`,
         method: "GET",
-        headers: {
-          "x-source": "frontend",
-        },
       }),
       providesTags: ["RvExperience"],
     }),

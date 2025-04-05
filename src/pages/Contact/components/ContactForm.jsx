@@ -1,7 +1,6 @@
-import { Form, Input, Spin, message, Button } from "antd";
+import { Button, Form, Input, Spin, message } from "antd";
 import React from "react";
 import {
-  FaArrowRight,
   FaEnvelope,
   FaFacebook,
   FaInstagram,
@@ -13,8 +12,8 @@ import {
 } from "react-icons/fa";
 
 import {
-  useGetContactQuery,
   useCreateContactMutation,
+  useGetContactQuery,
 } from "../../../services/api/settings/contactSlice";
 import { useGetSocialMediaQuery } from "../../../services/api/settings/socialMediaSlice";
 
@@ -34,8 +33,6 @@ const ContactForm = () => {
     useCreateContactMutation();
 
   const handleSubmit = async (values) => {
-    console.log(values);
-
     try {
       const response = await createContact(values).unwrap();
       if (response?.success) {

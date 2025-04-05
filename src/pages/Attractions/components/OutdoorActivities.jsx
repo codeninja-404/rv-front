@@ -155,12 +155,22 @@
 // };
 
 // export default OutdoorActivities;
+import { Spin } from "antd";
 import React from "react";
 import { Link } from "react-router-dom";
-import { attractionsData } from "../../../data";
+import { useGetLocalAttractionsQuery } from "../../../services/api/pages/localAttractionsSlice";
 
 const OutdoorActivities = ({ campsite }) => {
-  const activities = attractionsData; // Use all attractions
+  const { data: localAttraction, isLoading } = useGetLocalAttractionsQuery();
+  const localAttractionData = localAttraction?.payload;
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center min-h-[30vh]">
+        <Spin />
+      </div>
+    );
+  }
 
   return (
     <div className="py-16 px-4 bg-white">
@@ -169,25 +179,25 @@ const OutdoorActivities = ({ campsite }) => {
           Outdoor Activities Near {campsite.title}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {activities.map((activity, index) => (
+          {localAttractionData?.map((localAttraction, index) => (
             <Link
-              to={activity.path}
+              to={`/attractions/${localAttraction?._id}`}
               key={index}
               className="group bg-white shadow-md transform transition-transform duration-300 hover:scale-105 hover:shadow-lg"
             >
               <div className="w-full h-64">
                 <img
-                  src={activity.image}
-                  alt={activity.name}
+                  src={localAttraction?.image}
+                  alt={localAttraction?.title}
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="p-6">
                 <h3 className="text-xl font-semibold mb-2 text-gray-800">
-                  {activity.name}
+                  {localAttraction?.title}
                 </h3>
                 <p className="text-sm text-gray-600 mb-4">
-                  {activity.description}
+                  {localAttraction?.description}
                 </p>
                 <span className="text-yellow-500 font-medium group-hover:underline">
                   Learn More
