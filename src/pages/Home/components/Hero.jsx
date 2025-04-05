@@ -1,269 +1,5 @@
-// import { useState, useEffect, useRef } from "react";
-// import { Swiper, SwiperSlide } from "swiper/react";
-// import { Autoplay, Pagination, EffectFade, Navigation } from "swiper/modules";
-// import "swiper/css";
-// import "swiper/css/pagination";
-// import "swiper/css/effect-fade";
-// import "swiper/css/navigation";
-// import { Link } from "react-router-dom";
-// import { campsiteData, attractionsData } from "../../../data";
-
-// const HeroSlider = ({ campsites }) => {
-//   const [activeIndex, setActiveIndex] = useState(0);
-//   const swiperRef = useRef(null);
-//   const [isMounted, setIsMounted] = useState(false);
-//   const [isLoading, setIsLoading] = useState(true);
-
-//   useEffect(() => {
-//     setIsMounted(true);
-//     const timer = setTimeout(() => setIsLoading(false), 1000);
-//     return () => clearTimeout(timer);
-//   }, []);
-
-//   const campsite = campsites[0]; // Only A Step Above RV Park from campsiteData
-
-//   // Updated slides using centralized data
-//   const slides = [
-//     {
-//       title: "Welcome to A Step Above RV Park",
-//       subtitle: "Your Lakeside Retreat in Shell Knob",
-//       text: "Nestled by Table Rock Lake, enjoy premium RV sites with full hookups and stunning views.",
-//       image: campsite.image,
-//       cta: "Book Your Stay",
-//       ctaLink: "/rv-park",
-//     },
-//     {
-//       title: attractionsData[0].name, // Table Rock Lake
-//       subtitle: "Adventure Near A Step Above",
-//       text: attractionsData[0].description,
-//       image: attractionsData[0].image,
-//       cta: "Learn More",
-//       ctaLink: attractionsData[0].path,
-//     },
-//     {
-//       title: attractionsData[1].name, // Silver Dollar City
-//       subtitle: "Fun Near A Step Above RV Park",
-//       text: attractionsData[1].description,
-//       image: attractionsData[1].image,
-//       cta: "Learn More",
-//       ctaLink: attractionsData[1].path,
-//     },
-//   ];
-
-//   // Updated destinations using centralized data
-//   const destinations = [
-//     {
-//       name: "RV PARK OVERVIEW",
-//       image: campsite.image,
-//       link: "/rv-park",
-//       slideIndex: 0,
-//     },
-//     {
-//       name: attractionsData[0].name.toUpperCase(), // TABLE ROCK LAKE
-//       image: attractionsData[0].image,
-//       link: attractionsData[0].path,
-//       slideIndex: 1,
-//     },
-//     {
-//       name: attractionsData[1].name.toUpperCase(), // SILVER DOLLAR CITY
-//       image: attractionsData[1].image,
-//       link: attractionsData[1].path,
-//       slideIndex: 2,
-//     },
-//   ];
-
-//   const handleDotClick = (index) => {
-//     if (swiperRef.current && swiperRef.current.swiper) {
-//       swiperRef.current.swiper.slideTo(index);
-//     }
-//   };
-
-//   const handleDestinationClick = (slideIndex, event) => {
-//     event.preventDefault();
-//     if (swiperRef.current && swiperRef.current.swiper) {
-//       swiperRef.current.swiper.slideTo(slideIndex);
-//     }
-//   };
-
-//   if (!isMounted) return null;
-
-//   return (
-//     <div className="relative w-full -mt-18 h-screen overflow-hidden">
-//       {isLoading && (
-//         <div className="absolute inset-0 z-50 flex items-center justify-center bg-gray-900">
-//           <div className="w-12 h-12 border-4 border-t-orange-500 border-gray-200 rounded-full animate-spin"></div>
-//         </div>
-//       )}
-
-//       <Swiper
-//         ref={swiperRef}
-//         modules={[Autoplay, Pagination, EffectFade, Navigation]}
-//         effect="fade"
-//         fadeEffect={{ crossFade: true }}
-//         autoplay={{ delay: 6000, disableOnInteraction: false }}
-//         onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
-//         pagination={false}
-//         navigation={{
-//           nextEl: ".swiper-button-next",
-//           prevEl: ".swiper-button-prev",
-//         }}
-//         loop={true}
-//         className="w-full h-full"
-//       >
-//         {slides.map((slide, index) => (
-//           <SwiperSlide key={index}>
-//             <div className="relative w-full h-full flex items-center">
-//               <div className="absolute inset-0 bg-gray-900 animate-pulse"></div>
-//               <img
-//                 src={slide.image || "/placeholder.svg"}
-//                 alt={slide.title}
-//                 className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500"
-//                 onLoad={(e) => {
-//                   e.target.classList.remove("opacity-0");
-//                   e.target.classList.add("opacity-100");
-//                 }}
-//                 loading={index === 0 ? "eager" : "lazy"}
-//               />
-//               <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-black/30 to-transparent pointer-events-none"></div>
-//               <div className="relative z-10 container mx-auto px-4">
-//                 <div
-//                   className="max-w-lg opacity-0 animate-fade-in"
-//                   style={{
-//                     animationDelay: "300ms",
-//                     animationFillMode: "forwards",
-//                   }}
-//                 >
-//                   <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4 text-white leading-tight tracking-tight">
-//                     {slide.title}
-//                   </h1>
-//                   <p className="text-sm md:text-base lg:text-lg text-white mb-4 max-w-md tracking-wide">
-//                     {slide.subtitle}
-//                   </p>
-//                   <p className="text-base md:text-lg text-white mb-8 max-w-md">
-//                     {slide.text}
-//                   </p>
-//                   <Link
-//                     to={slide.ctaLink}
-//                     className="inline-block bg-yellow-500 hover:bg-yellow-600 text-white font-medium px-8 py-3 transition-all duration-300 hover:shadow-lg transform hover:-translate-y-0.5"
-//                     aria-label={slide.cta}
-//                   >
-//                     {slide.cta}
-//                   </Link>
-//                 </div>
-//               </div>
-//             </div>
-//           </SwiperSlide>
-//         ))}
-//       </Swiper>
-
-//       <div className="absolute bottom-32 md:bottom-40 right-6 md:right-12 lg:right-24 z-20 flex gap-2 mb-5">
-//         {slides.map((_, index) => (
-//           <button
-//             key={index}
-//             onClick={() => handleDotClick(index)}
-//             className={`w-2 h-2 mx-1.5 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-white/50 ${
-//               activeIndex === index
-//                 ? "bg-yellow-600 w-8"
-//                 : "bg-white/50 hover:bg-white/70"
-//             }`}
-//             aria-label={`Go to slide ${index + 1}`}
-//             aria-current={activeIndex === index ? "true" : "false"}
-//           />
-//         ))}
-//       </div>
-
-//       <div className="absolute bottom-0 left-0 right-0 backdrop-blur-sm z-20 shadow-md">
-//         <div className="container mx-auto py-4">
-//           <div className="flex overflow-x-auto gap-4 px-4 scrollbar-hide pt-2 justify-center">
-//             {destinations.map((destination, index) => (
-//               <Link
-//                 to={destination.link}
-//                 key={index}
-//                 className="flex-shrink-0 text-center group"
-//               >
-//                 <div
-//                   className={`relative overflow-hidden rounded-sm ${
-//                     activeIndex === destination.slideIndex
-//                       ? "ring-2 ring-orange-500"
-//                       : ""
-//                   }`}
-//                   onClick={(e) =>
-//                     handleDestinationClick(destination.slideIndex, e)
-//                   }
-//                 >
-//                   <img
-//                     src={destination.image || "/placeholder.svg"}
-//                     alt={destination.name}
-//                     className="w-48 h-24 object-cover transition-transform duration-500 group-hover:scale-110"
-//                   />
-//                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300"></div>
-//                 </div>
-//                 <p
-//                   className={`text-xs font-medium mt-1 ${
-//                     activeIndex === destination.slideIndex
-//                       ? "text-yellow-500"
-//                       : "text-gray-800"
-//                   } group-hover:text-yellow-500 transition-colors duration-300`}
-//                 >
-//                   {destination.name}
-//                 </p>
-//               </Link>
-//             ))}
-//             <Link
-//               to="/attractions"
-//               className="flex-shrink-0 flex items-center justify-center group"
-//             >
-//               <div className="flex items-center justify-center w-10 h-10 bg-gray-100 rounded-full group-hover:bg-orange-100 transition-colors duration-300">
-//                 <svg
-//                   xmlns="http://www.w3.org/2000/svg"
-//                   className="h-5 w-5 text-gray-600 group-hover:text-yellow-500 transition-colors duration-300"
-//                   viewBox="0 0 20 20"
-//                   fill="currentColor"
-//                 >
-//                   <path
-//                     fillRule="evenodd"
-//                     d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-//                     clipRule="evenodd"
-//                   />
-//                 </svg>
-//               </div>
-//               <span className="ml-2 text-xs font-medium text-gray-800 group-hover:text-yellow-500 transition-colors duration-300">
-//                 VIEW ALL
-//               </span>
-//             </Link>
-//           </div>
-//         </div>
-//       </div>
-
-//       <style jsx>{`
-//         @keyframes fade-in {
-//           from {
-//             opacity: 0;
-//             transform: translateY(20px);
-//           }
-//           to {
-//             opacity: 1;
-//             transform: translateY(0);
-//           }
-//         }
-//         .animate-fade-in {
-//           animation: fade-in 0.8s ease-out forwards;
-//         }
-//         .scrollbar-hide {
-//           -ms-overflow-style: none;
-//           scrollbar-width: none;
-//         }
-//         .scrollbar-hide::-webkit-scrollbar {
-//           display: none;
-//         }
-//       `}</style>
-//     </div>
-//   );
-// };
-
-// export default HeroSlider;
-import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useRef, useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "swiper/css";
 import "swiper/css/effect-fade";
 import "swiper/css/navigation";
@@ -271,33 +7,93 @@ import "swiper/css/pagination";
 import { Autoplay, EffectFade, Navigation, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { useGetBannerSliderQuery } from "../../../services/api/pages/bannerSliderSlice";
+import { useGetAdventureAndPeaceQuery } from "../../../services/api/pages/adventureAndPeaceSlice";
+import { useGetLocalAttractionsQuery } from "../../../services/api/pages/localAttractionsSlice";
+import { useGetRvCampsitesQuery } from "../../../services/api/pages/rvCampsitesSlice";
+
 const HeroSlider = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const swiperRef = useRef(null);
+  const navigate = useNavigate();
+
+  const { data: bannerSliderData, isLoading: bannerSliderLoading } =
+    useGetBannerSliderQuery();
+  const { data: adventureData, isLoading: adventureLoading } =
+    useGetAdventureAndPeaceQuery();
+  const { data: attractionData, isLoading: attractionLoading } =
+    useGetLocalAttractionsQuery();
+  const { data: campsiteData, isLoading: campsiteLoading } =
+    useGetRvCampsitesQuery();
+
+  const isLoading =
+    bannerSliderLoading ||
+    adventureLoading ||
+    attractionLoading ||
+    campsiteLoading;
+
+  // Combine all data into a single array with consistent structure
+  const combinedData = [
+    ...(bannerSliderData?.payload || []).map((item) => ({
+      ...item,
+      type: "banner",
+      redirectPath: "rv-park",
+    })),
+    ...(adventureData?.payload || []).map((item) => ({
+      ...item,
+      shortDescription: item.description?.substring(0, 100) + "...",
+      longDescription: item.description,
+      type: "adventure",
+      redirectPath: `/adventure-and-peace/${item._id}`,
+    })),
+    ...(attractionData?.payload || []).map((item) => ({
+      ...item,
+      shortDescription: item.description?.substring(0, 100) + "...",
+      longDescription: item.description,
+      type: "attraction",
+      redirectPath: `/attractions/${item._id}`,
+    })),
+    ...(campsiteData?.payload || []).map((item) => ({
+      ...item,
+      shortDescription: item.description?.substring(0, 100) + "...",
+      longDescription: item.description,
+      type: "campsite",
+      redirectPath: `/reservation-details/${item._id}`,
+    })),
+  ];
+
+  // Ensure autoplay starts after data is loaded
+  useEffect(() => {
+    if (!isLoading && swiperRef.current && swiperRef.current.swiper) {
+      swiperRef.current.swiper.autoplay.start();
+    }
+  }, [isLoading]);
 
   const handleDotClick = (index) => {
     if (swiperRef.current && swiperRef.current.swiper) {
-      swiperRef.current.swiper.slideTo(index);
+      swiperRef.current.swiper.slideToLoop(index); // Use slideToLoop for looped slides
     }
   };
 
   const handleDestinationClick = (slideIndex, event) => {
     event.preventDefault();
     if (swiperRef.current && swiperRef.current.swiper) {
-      swiperRef.current.swiper.slideTo(slideIndex);
+      swiperRef.current.swiper.slideToLoop(slideIndex);
     }
   };
 
-  const {
-    data: bannerSliderData,
-    isLoading: bannerSliderLoading,
-    isError: bannerSliderError,
-  } = useGetBannerSliderQuery();
-  if (bannerSliderError) return null;
+  const handleCTAClick = (path) => {
+    if (path.startsWith("http")) {
+      window.location.href = path;
+    } else {
+      navigate(path);
+    }
+  };
+
+  if (!combinedData.length && !isLoading) return null;
 
   return (
     <div className="relative w-full -mt-18 h-screen overflow-hidden">
-      {bannerSliderLoading && (
+      {isLoading && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-gray-900">
           <div className="w-12 h-12 border-4 border-t-orange-500 border-gray-200 rounded-full animate-spin"></div>
         </div>
@@ -305,11 +101,16 @@ const HeroSlider = () => {
 
       <Swiper
         ref={swiperRef}
-        modules={[Autoplay, Pagination, EffectFade, Navigation]}
+        modules={[Autoplay, EffectFade, Navigation, Pagination]}
         effect="fade"
         fadeEffect={{ crossFade: true }}
-        autoplay={{ delay: 6000, disableOnInteraction: false }}
-        onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
+        autoplay={{
+          delay: 6000,
+          disableOnInteraction: false,
+          pauseOnMouseEnter: false,
+        }}
+        speed={1000} // Smooth transition speed
+        onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)} // Use realIndex for loop
         pagination={false}
         navigation={{
           nextEl: ".swiper-button-next",
@@ -318,7 +119,7 @@ const HeroSlider = () => {
         loop={true}
         className="w-full h-full"
       >
-        {bannerSliderData?.payload?.map((slide, index) => (
+        {combinedData.map((slide, index) => (
           <SwiperSlide key={index}>
             <div className="relative w-full h-full flex items-center">
               <div className="absolute inset-0 bg-gray-900 animate-pulse"></div>
@@ -350,13 +151,13 @@ const HeroSlider = () => {
                   <p className="text-base md:text-lg text-white mb-8 max-w-md">
                     {slide?.longDescription}
                   </p>
-                  <Link
-                    to={slide?.ctaLink}
+                  <button
+                    onClick={() => handleCTAClick(slide.redirectPath)}
                     className="inline-block bg-yellow-500 hover:bg-yellow-600 text-white font-medium px-8 py-3 transition-all duration-300 hover:shadow-lg transform hover:-translate-y-0.5"
-                    aria-label={slide?.cta}
+                    aria-label={slide?.cta || "Learn More"}
                   >
-                    {slide?.cta}
-                  </Link>
+                    {slide?.cta || "Learn More"}
+                  </button>
                 </div>
               </div>
             </div>
@@ -364,8 +165,8 @@ const HeroSlider = () => {
         ))}
       </Swiper>
 
-      <div className="absolute bottom-32 md:bottom-40 right-6 md:right-12 lg:right-24 z-20 flex">
-        {bannerSliderData?.payload?.map((_, index) => (
+      <div className="absolute bottom-32 md:bottom-40 right-6 md:right-12 lg:right-24 z-20 flex mb-4 gap-2">
+        {combinedData.map((_, index) => (
           <button
             key={index}
             onClick={() => handleDotClick(index)}
@@ -383,28 +184,24 @@ const HeroSlider = () => {
       <div className="absolute bottom-0 left-0 right-0 backdrop-blur-sm z-20 shadow-md">
         <div className="container mx-auto py-4">
           <div className="flex overflow-x-auto gap-4 px-4 scrollbar-hide pt-2 justify-center">
-            {bannerSliderData?.payload?.map((destination, index) => (
+            {combinedData.map((destination, index) => (
               <div key={index} className="flex-shrink-0 text-center group">
                 <div
                   className={`relative overflow-hidden rounded-sm ${
-                    activeIndex === destination?.slideIndex
-                      ? "ring-2 ring-orange-500"
-                      : ""
+                    activeIndex === index ? "ring-2 ring-orange-500" : ""
                   }`}
                   onClick={(e) => handleDestinationClick(index, e)}
                 >
                   <img
                     src={destination?.image || "/placeholder.svg"}
-                    alt={destination?.name}
+                    alt={destination?.title}
                     className="w-48 h-24 object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300"></div>
                 </div>
                 <p
                   className={`text-xs font-medium mt-1 ${
-                    activeIndex === destination?.slideIndex
-                      ? "text-yellow-500"
-                      : "text-slate-200"
+                    activeIndex === index ? "text-yellow-500" : "text-slate-200"
                   } group-hover:text-yellow-500 transition-colors duration-300`}
                 >
                   {destination?.type}
