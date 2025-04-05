@@ -6,9 +6,6 @@ const bannerSliderSlice = apiSlice.injectEndpoints({
       query: () => ({
         url: `get-hero-banner-slider`,
         method: "GET",
-        headers: {
-          "x-source": "frontend",
-        },
       }),
       providesTags: ["BannerSlider"],
     }),

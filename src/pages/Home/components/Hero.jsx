@@ -565,79 +565,18 @@
 // };
 
 // export default HeroSlider;
-import { useState, useEffect, useRef } from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Pagination, EffectFade, Navigation } from "swiper/modules";
+import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import "swiper/css";
-import "swiper/css/pagination";
 import "swiper/css/effect-fade";
 import "swiper/css/navigation";
-import { Link } from "react-router-dom";
-import { campsiteData, attractionsData } from "../../../data";
-
-const HeroSlider = ({ campsites }) => {
+import "swiper/css/pagination";
+import { Autoplay, EffectFade, Navigation, Pagination } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { useGetBannerSliderQuery } from "../../../services/api/pages/bannerSliderSlice";
+const HeroSlider = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const swiperRef = useRef(null);
-  const [isMounted, setIsMounted] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    setIsMounted(true);
-    const timer = setTimeout(() => setIsLoading(false), 1000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const campsite = campsites[0]; // Only A Step Above RV Park from campsiteData
-
-  // Updated slides using centralized data
-  const slides = [
-    {
-      title: "Welcome to A Step Above RV Park",
-      subtitle: "Your Lakeside Retreat in Shell Knob",
-      text: "Nestled by Table Rock Lake, enjoy premium RV sites with full hookups and stunning views.",
-      image: campsite.image,
-      cta: "Book Your Stay",
-      ctaLink: "/rv-park",
-    },
-    {
-      title: attractionsData[0].name, // Table Rock Lake
-      subtitle: "Adventure Near A Step Above",
-      text: attractionsData[0].description,
-      image: attractionsData[0].image,
-      cta: "Learn More",
-      ctaLink: attractionsData[0].path,
-    },
-    {
-      title: attractionsData[1].name, // Silver Dollar City
-      subtitle: "Fun Near A Step Above RV Park",
-      text: attractionsData[1].description,
-      image: attractionsData[1].image,
-      cta: "Learn More",
-      ctaLink: attractionsData[1].path,
-    },
-  ];
-
-  // Updated destinations using centralized data
-  const destinations = [
-    {
-      name: "RV PARK OVERVIEW",
-      image: campsite.image,
-      link: "/rv-park",
-      slideIndex: 0,
-    },
-    {
-      name: attractionsData[0].name.toUpperCase(), // TABLE ROCK LAKE
-      image: attractionsData[0].image,
-      link: attractionsData[0].path,
-      slideIndex: 1,
-    },
-    {
-      name: attractionsData[1].name.toUpperCase(), // SILVER DOLLAR CITY
-      image: attractionsData[1].image,
-      link: attractionsData[1].path,
-      slideIndex: 2,
-    },
-  ];
 
   const handleDotClick = (index) => {
     if (swiperRef.current && swiperRef.current.swiper) {
@@ -652,11 +591,17 @@ const HeroSlider = ({ campsites }) => {
     }
   };
 
-  if (!isMounted) return null;
+  const {
+    data: bannerSliderData,
+    isLoading: bannerSliderLoading,
+    isError: bannerSliderError,
+  } = useGetBannerSliderQuery();
+  console.log(bannerSliderData, "bannerSliderData");
+  if (bannerSliderError) return null;
 
   return (
     <div className="relative w-full -mt-18 h-screen overflow-hidden">
-      {isLoading && (
+      {bannerSliderLoading && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-gray-900">
           <div className="w-12 h-12 border-4 border-t-orange-500 border-gray-200 rounded-full animate-spin"></div>
         </div>
@@ -677,13 +622,13 @@ const HeroSlider = ({ campsites }) => {
         loop={true}
         className="w-full h-full"
       >
-        {slides.map((slide, index) => (
+        {bannerSliderData?.payload?.map((slide, index) => (
           <SwiperSlide key={index}>
             <div className="relative w-full h-full flex items-center">
               <div className="absolute inset-0 bg-gray-900 animate-pulse"></div>
               <img
-                src={slide.image || "/placeholder.svg"}
-                alt={slide.title}
+                src={slide?.image || "/placeholder.svg"}
+                alt={slide?.title}
                 className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500"
                 onLoad={(e) => {
                   e.target.classList.remove("opacity-0");
@@ -701,20 +646,20 @@ const HeroSlider = ({ campsites }) => {
                   }}
                 >
                   <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4 text-white leading-tight tracking-tight">
-                    {slide.title}
+                    {slide?.title}
                   </h1>
                   <p className="text-sm md:text-base lg:text-lg text-white mb-4 max-w-md tracking-wide">
-                    {slide.subtitle}
+                    {slide?.shortDescription}
                   </p>
                   <p className="text-base md:text-lg text-white mb-8 max-w-md">
-                    {slide.text}
+                    {slide?.longDescription}
                   </p>
                   <Link
-                    to={slide.ctaLink}
+                    to={slide?.ctaLink}
                     className="inline-block bg-yellow-500 hover:bg-yellow-600 text-white font-medium px-8 py-3 transition-all duration-300 hover:shadow-lg transform hover:-translate-y-0.5"
-                    aria-label={slide.cta}
+                    aria-label={slide?.cta}
                   >
-                    {slide.cta}
+                    {slide?.cta}
                   </Link>
                 </div>
               </div>
@@ -724,7 +669,7 @@ const HeroSlider = ({ campsites }) => {
       </Swiper>
 
       <div className="absolute bottom-32 md:bottom-40 right-6 md:right-12 lg:right-24 z-20 flex">
-        {slides.map((_, index) => (
+        {bannerSliderData?.payload?.map((_, index) => (
           <button
             key={index}
             onClick={() => handleDotClick(index)}
@@ -742,39 +687,33 @@ const HeroSlider = ({ campsites }) => {
       <div className="absolute bottom-0 left-0 right-0 backdrop-blur-sm z-20 shadow-md">
         <div className="container mx-auto py-4">
           <div className="flex overflow-x-auto gap-4 px-4 scrollbar-hide pt-2 justify-center">
-            {destinations.map((destination, index) => (
-              <Link
-                to={destination.link}
-                key={index}
-                className="flex-shrink-0 text-center group"
-              >
+            {bannerSliderData?.payload?.map((destination, index) => (
+              <div key={index} className="flex-shrink-0 text-center group">
                 <div
                   className={`relative overflow-hidden rounded-sm ${
-                    activeIndex === destination.slideIndex
+                    activeIndex === destination?.slideIndex
                       ? "ring-2 ring-orange-500"
                       : ""
                   }`}
-                  onClick={(e) =>
-                    handleDestinationClick(destination.slideIndex, e)
-                  }
+                  onClick={(e) => handleDestinationClick(index, e)}
                 >
                   <img
-                    src={destination.image || "/placeholder.svg"}
-                    alt={destination.name}
+                    src={destination?.image || "/placeholder.svg"}
+                    alt={destination?.name}
                     className="w-48 h-24 object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300"></div>
                 </div>
                 <p
                   className={`text-xs font-medium mt-1 ${
-                    activeIndex === destination.slideIndex
+                    activeIndex === destination?.slideIndex
                       ? "text-yellow-500"
-                      : "text-gray-800"
+                      : "text-slate-200"
                   } group-hover:text-yellow-500 transition-colors duration-300`}
                 >
-                  {destination.name}
+                  {destination?.type}
                 </p>
-              </Link>
+              </div>
             ))}
             <Link
               to="/attractions"
