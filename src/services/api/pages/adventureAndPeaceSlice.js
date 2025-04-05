@@ -6,13 +6,19 @@ const adventureAndPeaceSlice = apiSlice.injectEndpoints({
       query: () => ({
         url: `get-adventure-and-peace`,
         method: "GET",
-        headers: {
-          "x-source": "frontend",
-        },
+      }),
+      providesTags: ["AdventureAndPeace"],
+    }),
+
+    viewAdventureAndPeace: build.query({
+      query: ({ id }) => ({
+        url: `view-adventure-and-peace/${id}`,
+        method: "GET",
       }),
       providesTags: ["AdventureAndPeace"],
     }),
   }),
 });
 
-export const { useGetAdventureAndPeaceQuery } = adventureAndPeaceSlice;
+export const { useGetAdventureAndPeaceQuery, useViewAdventureAndPeaceQuery } =
+  adventureAndPeaceSlice;

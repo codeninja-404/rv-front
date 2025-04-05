@@ -163,36 +163,21 @@
 // export default RVActivities;
 import React from "react";
 import { Link } from "react-router-dom";
-import { attractionsData } from "../../../data";
+import { useGetAdventureAndPeaceQuery } from "../../../services/api/pages/adventureAndPeaceSlice";
+
+import { Spin } from "antd";
 
 const RVActivities = () => {
-  // Use attractionsData directly, selecting a subset for display
-  const activities = [
-    {
-      title: attractionsData[0].name, // Table Rock Lake
-      description: attractionsData[0].description,
-      image: attractionsData[0].image,
-      link: attractionsData[0].path,
-    },
-    {
-      title: attractionsData[1].name, // Silver Dollar City
-      description: attractionsData[1].description,
-      image: attractionsData[1].image,
-      link: attractionsData[1].path,
-    },
-    {
-      title: attractionsData[2].name, // Shell Knob Bridge
-      description: attractionsData[2].description,
-      image: attractionsData[2].image,
-      link: attractionsData[2].path,
-    },
-    {
-      title: attractionsData[3].name, // Shell Knob Dining
-      description: attractionsData[3].description,
-      image: attractionsData[3].image,
-      link: attractionsData[3].path,
-    },
-  ];
+  const { data: adventureAndPeace, isLoading } = useGetAdventureAndPeaceQuery();
+
+  const adventureAndPeaceData = adventureAndPeace?.payload;
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-[40vh]">
+        <Spin />
+      </div>
+    );
+  }
 
   return (
     <div className="">
@@ -207,24 +192,24 @@ const RVActivities = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {activities.map((activity, index) => (
+          {adventureAndPeaceData?.map((activity, index) => (
             <Link
-              to={activity.link}
+              to={`/attractions/${activity?._id}`}
               key={index}
               className="flex flex-col group"
             >
               <div className="mb-3 overflow-hidden shadow-md transform transition-all duration-300 group-hover:scale-105">
                 <img
-                  src={activity.image}
-                  alt={activity.alt || activity.title}
+                  src={activity?.image}
+                  alt={activity?.title}
                   className="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110"
                 />
               </div>
               <h3 className="font-serif font-bold text-xl my-5 text-gray-800 group-hover:text-green-600 transition-colors duration-300">
-                {activity.title}
+                {activity?.title}
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed">
-                {activity.description}
+                {activity?.description}
               </p>
             </Link>
           ))}

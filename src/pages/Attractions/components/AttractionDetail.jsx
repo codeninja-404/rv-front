@@ -1,58 +1,65 @@
+import { Empty } from "antd";
 import React from "react";
-import { Link } from "react-router-dom";
-import { attractionsData, campsiteData } from "../../../data";
+import { Link, useParams } from "react-router-dom";
+import { useViewAdventureAndPeaceQuery } from "../../../services/api/pages/adventureAndPeaceSlice";
 
-const AttractionDetail = ({ attractionId, campsite }) => {
-  // Find the attraction by matching the path's attractionId
-  const attraction = attractionsData.find(
-    (a) => a.path.split("/").pop() === attractionId
-  ) || {
-    name: "Attraction Not Found",
-    description: "Sorry, we couldn’t find this attraction.",
-    image: "https://via.placeholder.com/1200x600?text=Not+Found",
-    proximity: "Unknown",
-    coordinates: { lat: 0, lng: 0 },
-  };
+const AttractionDetail = () => {
+  const { attractionId } = useParams();
+  console.log(attractionId, "attractionId");
 
-  // Get campsite proximity data for additional context
-  const campsiteProximity = campsiteData[0].proximity;
+  const { data: attractionDetails } = useViewAdventureAndPeaceQuery({
+    id: attractionId,
+  });
+
+  const attractionDetailsData = attractionDetails?.payload;
+
+  if (!attractionId) {
+    return (
+      <div className="flex justify-center items-center h-[70vh]">
+        <Empty />
+      </div>
+    );
+  }
 
   return (
     <div className="py-16 px-4 bg-white">
       <div className="max-w-7xl mx-auto">
         <div className="mb-12">
           <img
-            src={attraction.image}
-            alt={attraction.name}
+            src={attractionDetailsData?.image}
+            alt={attractionDetailsData?.title}
             className="w-full h-96 object-cover  shadow-md"
           />
         </div>
         <h1 className="text-4xl md:text-5xl font-serif font-bold text-gray-800 mb-6">
-          {attraction.name}
+          {attractionDetailsData?.title}
         </h1>
-        <p className="text-gray-600 mb-6 text-lg">{attraction.description}</p>
+        <p className="text-gray-600 mb-6 text-lg">
+          {attractionDetailsData?.description}
+        </p>
         <p className="text-gray-500 mb-4">
-          <span className="font-medium">Distance from {campsite.title}:</span>{" "}
-          {attraction.proximity}
+          <span className="font-medium">
+            Distance from {attractionDetailsData?.distanceFrom}:
+          </span>{" "}
+          {attractionDetailsData?.proximity?.map((proximity, index) => (
+            <li key={index}>{`${proximity}, `}</li>
+          ))}
         </p>
         <p className="text-gray-500 mb-8">
           <span className="font-medium">Coordinates:</span> Lat{" "}
-          {attraction.coordinates.lat.toFixed(4)}, Lng{" "}
-          {attraction.coordinates.lng.toFixed(4)}
+          {attractionDetailsData?.lat?.toFixed(4)}, Long{" "}
+          {attractionDetailsData?.long?.toFixed(4)}
         </p>
         <div className="mb-8">
           <h2 className="text-2xl font-semibold text-gray-800 mb-4">
             Nearby Points of Interest
           </h2>
           <ul className="list-disc list-inside text-gray-600">
-            {campsiteProximity
-              .filter((p) => p.name !== attraction.name) // Exclude the current attraction
-              .slice(0, 3) // Limit to 3 for brevity
-              .map((point, index) => (
-                <li key={index}>
-                  {point.name} ({point.distance})
-                </li>
-              ))}
+            {attractionDetailsData?.nearbyPoints?.map((point, index) => (
+              <li key={index}>
+                {point?.name} ({point?.distance})
+              </li>
+            ))}
           </ul>
         </div>
         <Link

@@ -4,7 +4,6 @@ import { useGetLogoAndFaviconQuery } from "../../services/api/settings/logoApiSl
 
 const Logo = () => {
   const { data: footerLogo } = useGetLogoAndFaviconQuery();
-  console.log(footerLogo?.payload[0], "footerLogo");
 
   return (
     <Link to="/">
