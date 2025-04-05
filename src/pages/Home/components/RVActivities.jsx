@@ -192,24 +192,24 @@ const RVActivities = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {adventureAndPeaceData?.map((activity, index) => (
+          {adventureAndPeaceData?.map((adventureAndPeace, index) => (
             <Link
-              to={`/attractions/${activity?._id}`}
+              to={`/adventure-and-peace/${adventureAndPeace?._id}`}
               key={index}
               className="flex flex-col group"
             >
               <div className="mb-3 overflow-hidden shadow-md transform transition-all duration-300 group-hover:scale-105">
                 <img
-                  src={activity?.image}
-                  alt={activity?.title}
+                  src={adventureAndPeace?.image}
+                  alt={adventureAndPeace?.title}
                   className="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110"
                 />
               </div>
               <h3 className="font-serif font-bold text-xl my-5 text-gray-800 group-hover:text-green-600 transition-colors duration-300">
-                {activity?.title}
+                {adventureAndPeace?.title}
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed">
-                {activity?.description}
+                {adventureAndPeace?.description}
               </p>
             </Link>
           ))}
