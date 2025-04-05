@@ -1,6 +1,6 @@
 import { Empty } from "antd";
 import React from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import SearchSection from "../../components/shared/SearchSection";
 import SubscribeSection from "../../components/shared/SubscribeSection";
 import { useViewAdventureAndPeaceQuery } from "../../services/api/pages/adventureAndPeaceSlice";
@@ -8,12 +8,17 @@ import { useViewAdventureAndPeaceQuery } from "../../services/api/pages/adventur
 const AdventureAndPeaceDetailsPage = () => {
   const { id } = useParams();
 
-  const { data: adventureAndPeaceDetails } = useViewAdventureAndPeaceQuery({
-    id,
-  });
+  const { data: adventureAndPeaceDetails, isError } =
+    useViewAdventureAndPeaceQuery({
+      id,
+    });
 
   const adventureAndPeaceDetailsData = adventureAndPeaceDetails?.payload;
-  console.log(adventureAndPeaceDetailsData, "adventureAndPeaceDetailsData");
+
+  if (isError) {
+    return <Navigate to={"/adventure-and-peace"} replace />;
+  }
+
   if (!id) {
     return (
       <div className="flex justify-center items-center h-[70vh]">
@@ -91,7 +96,7 @@ const AdventureAndPeaceDetailsPage = () => {
           {/* Back Button */}
           <div className="text-center">
             <Link
-              to="/"
+              to="/adventure-and-peace"
               className="inline-block bg-yellow-500 text-white px-8 py-3 font-medium hover:bg-yellow-600 transition-colors duration-200 border-2 border-yellow-500"
             >
               Back to All Adventure and Peace

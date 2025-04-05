@@ -185,6 +185,7 @@ import { campsiteData } from "../data"; // Import centralized data
 import RootLayout from "../layouts/RootLayout";
 import AboutPage from "../pages/About/AboutPage";
 import AdventureAndPeaceDetailsPage from "../pages/Attractions/AdventureAndPeaceDetailsPage";
+import AdventureAndPeacePage from "../pages/Attractions/AdventureAndPeacePage";
 import AttractionPage from "../pages/Attractions/AttractionPage";
 import ContactPage from "../pages/Contact/ContactPage";
 import ErrorPage from "../pages/ErrorPage/ErrorPage";
@@ -213,6 +214,10 @@ export const router = createBrowserRouter([
       {
         path: "/attractions/:attractionId",
         element: <AttractionPage campsites={campsiteData} />,
+      },
+      {
+        path: "/adventure-and-peace",
+        element: <AdventureAndPeacePage />,
       },
       {
         path: "/adventure-and-peace/:id",
