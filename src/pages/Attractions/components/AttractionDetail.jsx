@@ -55,9 +55,7 @@ const AttractionDetail = () => {
           </h2>
           <ul className="list-disc list-inside text-gray-600">
             {attractionDetailsData?.nearbyPoints?.map((point, index) => (
-              <li key={index}>
-                {point?.name} ({point?.distance})
-              </li>
+              <li key={index}>{point}</li>
             ))}
           </ul>
         </div>
