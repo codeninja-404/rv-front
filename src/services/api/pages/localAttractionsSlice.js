@@ -12,7 +12,16 @@ const localAttractionsSlice = apiSlice.injectEndpoints({
       }),
       providesTags: ["LocalAttraction"],
     }),
+
+    viewLocalAttraction: build.query({
+      query: ({ id }) => ({
+        url: `view-local-attraction/${id}`,
+        method: "GET",
+      }),
+      providesTags: ["LocalAttraction"],
+    }),
   }),
 });
 
-export const { useGetLocalAttractionsQuery } = localAttractionsSlice;
+export const { useGetLocalAttractionsQuery, useViewLocalAttractionQuery } =
+  localAttractionsSlice;

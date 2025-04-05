@@ -96,7 +96,6 @@ const Features = ({ campsites }) => {
 
   const { data: rvExperience, isLoading } = useGetRvExperienceQuery();
   const rvExperienceData = rvExperience?.payload;
-  console.log(rvExperienceData, "rvExperienceData");
 
   if (isLoading) {
     return (
