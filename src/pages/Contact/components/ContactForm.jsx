@@ -120,15 +120,15 @@ const ContactForm = () => {
             </Form.Item>
 
             <Form.Item className="col-span-2 ml-auto flex justify-end">
-              <Button
+              <button
                 type="primary"
                 htmlType="submit"
                 loading={createContactLoading}
                 size="large"
-                className="!bg-yellow-500 hover:!bg-yellow-600 !text-black"
+                className="bg-yellow-500 text-white px-6 py-3 flex items-center justify-center gap-2  hover:bg-yellow-600 transition-colors duration-300 h-12 text-base font-medium"
               >
                 {createContactLoading ? "Sending..." : "Send Message"}
-              </Button>
+              </button>
             </Form.Item>
           </Form>
         </div>

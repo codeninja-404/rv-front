@@ -1,6 +1,7 @@
+// src/services/api/settings/stripePaymentSlice.js
 import { apiSlice } from "../apiSlice";
 
-const stripePaymentSlice = apiSlice.injectEndpoints({
+export const stripePaymentSlice = apiSlice.injectEndpoints({
   endpoints: (build) => ({
     getStripeConfig: build.query({
       query: () => ({
@@ -9,7 +10,15 @@ const stripePaymentSlice = apiSlice.injectEndpoints({
       }),
       providesTags: ["STRIPECONFIG"],
     }),
+    createPaymentIntent: build.mutation({
+      query: (paymentData) => ({
+        url: `create-payment-intent`,
+        method: "POST",
+        body: paymentData,
+      }),
+      invalidatesTags: ["STRIPECONFIG"], // Optional: Invalidates config if needed
+    }),
   }),
 });
 
-export const { useGetStripeConfigQuery } = stripePaymentSlice;
+export const { useGetStripeConfigQuery, useCreatePaymentIntentMutation } = stripePaymentSlice;
