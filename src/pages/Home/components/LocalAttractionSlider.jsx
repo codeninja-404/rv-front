@@ -131,17 +131,23 @@
 // };
 
 // export default LocalAttractionSlider;
-import { useState, useEffect, useRef } from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Pagination, Autoplay } from "swiper/modules";
-import { register } from "swiper/element/bundle";
+import { Spin } from "antd";
+import { useEffect, useRef, useState } from "react";
 import "swiper/css";
 import "swiper/css/pagination";
-import { attractionsData } from "../../../data";
+import { register } from "swiper/element/bundle";
+import { Autoplay, Pagination } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { useGetLocalWondersQuery } from "../../../services/api/pages/localWonderSlice";
 
 register();
 
 const LocalAttractionSlider = () => {
+  const { data: localWonders, isLoading } = useGetLocalWondersQuery();
+
+  const localWondersData = localWonders?.payload;
+  console.log(localWondersData);
+
   const [activeIndex, setActiveIndex] = useState(0);
   const swiperRef = useRef(null);
   const [isMounted, setIsMounted] = useState(false);
@@ -150,14 +156,19 @@ const LocalAttractionSlider = () => {
     setIsMounted(true);
   }, []);
 
-  // Use attractionsData directly, selecting a subset to match original four-slide setup
-  const attractions = attractionsData.slice(0, 4); // Take first 4: Table Rock Lake, Silver Dollar City, Shell Knob Bridge, Shell Knob Dining
-
   const handleDotClick = (index) => {
     if (swiperRef.current && swiperRef.current.swiper) {
       swiperRef.current.swiper.slideTo(index);
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-[40vh]">
+        <Spin />
+      </div>
+    );
+  }
 
   if (!isMounted) {
     return null;
@@ -184,24 +195,24 @@ const LocalAttractionSlider = () => {
           pagination={false}
           className="attraction-swiper"
         >
-          {attractions.map((attraction, index) => (
+          {localWondersData?.map((attraction, index) => (
             <SwiperSlide key={index}>
               <div className="relative group overflow-hidden shadow-lg m-2 transform transition-all duration-300 hover:scale-105">
                 <img
-                  src={attraction.image}
-                  alt={attraction.name}
+                  src={attraction?.image}
+                  alt={attraction?.title}
                   className="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
                 <div className="absolute bottom-0 p-6 text-white">
                   <h3 className="text-2xl font-bold mb-2 drop-shadow-lg">
-                    {attraction.name}
+                    {attraction?.title}
                   </h3>
                   <p className="text-sm opacity-90 mb-2">
-                    {attraction.description}
+                    {attraction?.description}
                   </p>
                   <p className="text-xs font-medium text-green-300">
-                    {attraction.proximity}
+                    {attraction?.type}
                   </p>
                 </div>
               </div>
@@ -210,7 +221,7 @@ const LocalAttractionSlider = () => {
         </Swiper>
 
         <div className="flex justify-center mt-8">
-          {attractions.map((_, index) => (
+          {localWondersData?.map((_, index) => (
             <button
               key={index}
               onClick={() => handleDotClick(index)}

@@ -1022,37 +1022,39 @@
 // };
 
 // export default SearchSection;
-import { useState, useEffect, useRef, useCallback } from "react";
 import {
-  Input,
-  DatePicker,
-  Breadcrumb,
-  Popover,
-  Modal,
-  List,
-  Drawer,
-  Checkbox,
-} from "antd";
-import {
-  SearchOutlined,
-  EnvironmentOutlined,
-  UserOutlined,
   CalendarOutlined,
+  CheckOutlined,
+  EnvironmentOutlined,
   MinusOutlined,
   PlusOutlined,
-  CheckOutlined,
+  SearchOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
-import { Link } from "react-router-dom";
-import dayjs from "dayjs";
 import {
+  DirectionsRenderer,
   GoogleMap,
   LoadScript,
   Marker,
-  DirectionsRenderer,
 } from "@react-google-maps/api";
+import {
+  Breadcrumb,
+  Checkbox,
+  DatePicker,
+  Drawer,
+  Input,
+  List,
+  Modal,
+  Popover,
+  Spin,
+} from "antd";
+import dayjs from "dayjs";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { useGetContactQuery } from "../../services/api/settings/contactSlice";
 
 const { RangePicker } = DatePicker;
-const mapKey = import.meta.env.VITE_MAP_KEY;
+
 const SearchSection = ({ contact = false }) => {
   const [searchType, setSearchType] = useState("destination");
   const [isSticky, setIsSticky] = useState(false);
@@ -1495,6 +1497,13 @@ const SearchSection = ({ contact = false }) => {
     wrapper: { borderRadius: "0" },
   };
 
+  const { data: contactInformation, isLoading: contactInformationLoading } =
+    useGetContactQuery();
+  const contactInformationData = contactInformation?.payload[0];
+
+  const mapKey =
+    contactInformationData?.googleApiKey || import.meta.env.VITE_MAP_KEY;
+
   return (
     <div
       className="z-50 w-full py-4 bg-cover bg-center"
@@ -1704,71 +1713,79 @@ const SearchSection = ({ contact = false }) => {
                 googleMapsApiKey={mapKey}
                 onLoad={() => console.log("Script loaded successfully")}
               >
-                <GoogleMap
-                  key={resetKey}
-                  mapContainerStyle={mapContainerStyle}
-                  center={center}
-                  zoom={zoom}
-                  mapTypeId={mapType}
-                  options={{
-                    streetViewControl: false,
-                    fullscreenControl: true,
-                    zoomControl: true,
-                    mapTypeControl: true,
-                    draggableCursor: "pointer",
-                  }}
-                  onClick={handleMapClick}
-                  onLoad={onLoad}
-                >
-                  {searchType === "roadtrip" && directions && (
-                    <DirectionsRenderer
-                      options={{
-                        directions: directions,
-                        suppressMarkers: false,
-                        polylineOptions: {
-                          strokeColor: "#4285F4",
-                          strokeWeight: 5,
-                          strokeOpacity: 0.8,
-                        },
-                      }}
-                    />
-                  )}
-                  {locations.map((location) => (
-                    <Marker
-                      key={`${location.id}-${resetKey}`}
-                      position={{ lat: location.lat, lng: location.lng }}
-                      title={location.name}
-                      draggable={location.id > 4} // Only user-added markers are draggable
-                      onDragEnd={(event) =>
-                        handleMarkerDrag(event, location.id)
-                      }
-                      onClick={() =>
-                        location.id > 4
-                          ? showRemoveMarkerModal(location.id)
-                          : null
-                      }
-                      icon={{
-                        url:
-                          location.id === 1
-                            ? "https://maps.google.com/mapfiles/ms/icons/green-dot.png"
-                            : location.id <= 4
-                            ? "https://maps.google.com/mapfiles/ms/icons/yellow-dot.png"
-                            : searchType === "roadtrip" &&
-                              location.name === startingLocationInput
-                            ? "https://maps.google.com/mapfiles/ms/icons/blue-dot.png"
-                            : searchType === "roadtrip" &&
-                              location.name === whereToInput
-                            ? "https://maps.google.com/mapfiles/ms/icons/red-dot.png"
-                            : "https://maps.google.com/mapfiles/ms/icons/yellow-dot.png",
-                      }}
-                    >
-                      {/* Wrap Marker in Link for navigation to details page */}
-                      {location.path && (
-                        <Link to={location.path} className="marker-link" />
-                      )}
-                    </Marker>
-                  ))}
-                </GoogleMap>
+                {mapLoaded || !contactInformationLoading ? (
+                  <GoogleMap
+                    key={resetKey}
+                    mapContainerStyle={mapContainerStyle}
+                    center={center}
+                    zoom={zoom}
+                    mapTypeId={mapType}
+                    options={{
+                      streetViewControl: false,
+                      fullscreenControl: true,
+                      zoomControl: true,
+                      mapTypeControl: true,
+                      draggableCursor: "pointer",
+                    }}
+                    onClick={handleMapClick}
+                    onLoad={onLoad}
+                  >
+                    {searchType === "roadtrip" && directions && (
+                      <DirectionsRenderer
+                        options={{
+                          directions: directions,
+                          suppressMarkers: false,
+                          polylineOptions: {
+                            strokeColor: "#4285F4",
+                            strokeWeight: 5,
+                            strokeOpacity: 0.8,
+                          },
+                        }}
+                      />
+                    )}
+                    {locations?.map((location) => (
+                      <Marker
+                        key={`${location.id}-${resetKey}`}
+                        position={{ lat: location.lat, lng: location.lng }}
+                        title={location.name}
+                        draggable={location.id > 4} // Only user-added markers are draggable
+                        onDragEnd={(event) =>
+                          handleMarkerDrag(event, location.id)
+                        }
+                        onClick={() =>
+                          location.id > 4
+                            ? showRemoveMarkerModal(location.id)
+                            : null
+                        }
+                        icon={{
+                          url:
+                            location.id === 1
+                              ? "https://maps.google.com/mapfiles/ms/icons/green-dot.png"
+                              : location.id <= 4
+                              ? "https://maps.google.com/mapfiles/ms/icons/yellow-dot.png"
+                              : searchType === "roadtrip" &&
+                                location.name === startingLocationInput
+                              ? "https://maps.google.com/mapfiles/ms/icons/blue-dot.png"
+                              : searchType === "roadtrip" &&
+                                location.name === whereToInput
+                              ? "https://maps.google.com/mapfiles/ms/icons/red-dot.png"
+                              : "https://maps.google.com/mapfiles/ms/icons/yellow-dot.png",
+                        }}
+                      >
+                        {/* Wrap Marker in Link for navigation to details page */}
+                        {location.path && (
+                          <Link to={location.path} className="marker-link" />
+                        )}
+                      </Marker>
+                    ))}
+                  </GoogleMap>
+                ) : (
+                  <div className="w-full h-[500px] bg-gray-200 rounded-lg flex items-center justify-center shadow-lg">
+                    <p className="text-gray-600">
+                      <Spin />
+                    </p>
+                  </div>
+                )}
               </LoadScript>
               <div className="flex justify-between mt-3">
                 <div className="flex gap-2">
