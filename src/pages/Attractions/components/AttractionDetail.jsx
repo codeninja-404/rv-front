@@ -5,7 +5,6 @@ import { useViewAdventureAndPeaceQuery } from "../../../services/api/pages/adven
 
 const AttractionDetail = () => {
   const { attractionId } = useParams();
-  console.log(attractionId, "attractionId");
 
   const { data: attractionDetails } = useViewAdventureAndPeaceQuery({
     id: attractionId,

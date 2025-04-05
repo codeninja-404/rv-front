@@ -6,9 +6,6 @@ const localWonderSlice = apiSlice.injectEndpoints({
       query: () => ({
         url: `get-local-wonders`,
         method: "GET",
-        headers: {
-          "x-source": "frontend",
-        },
       }),
       providesTags: ["LocalWonder"],
     }),

@@ -596,7 +596,6 @@ const HeroSlider = () => {
     isLoading: bannerSliderLoading,
     isError: bannerSliderError,
   } = useGetBannerSliderQuery();
-  console.log(bannerSliderData, "bannerSliderData");
   if (bannerSliderError) return null;
 
   return (
