@@ -191,6 +191,7 @@ import ContactPage from "../pages/Contact/ContactPage";
 import ErrorPage from "../pages/ErrorPage/ErrorPage";
 import Home from "../pages/Home/Home";
 import ReservationPage from "../pages/Reservation/ReservationPage";
+import BookingConfirmation from "../pages/RVcheckout/BookingConfirmation";
 import RVCheckout from "../pages/RVcheckout/RVCheckout";
 import RVDetails from "../pages/RVdetails/RVDetails";
 import RVParkPage from "../pages/RVdetails/RVParkPage";
@@ -235,6 +236,7 @@ export const router = createBrowserRouter([
         element: <RVCheckout />,
       },
       { path: "/rv-park", element: <RVParkPage /> },
+      { path: "/booking-confirmation", element: <BookingConfirmation /> },
     ],
   },
 ]);
