@@ -1,20 +1,21 @@
 // src/components/RVCheckout.js
-import React, { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { loadStripe } from "@stripe/stripe-js";
 import {
-  Elements,
   CardElement,
-  useStripe,
+  Elements,
   useElements,
+  useStripe,
 } from "@stripe/react-stripe-js";
-import { Form, Input, DatePicker, Select, Button, Card, Row, Col } from "antd";
+import { loadStripe } from "@stripe/stripe-js";
+import { Card, Col, DatePicker, Form, Input, Row, Select } from "antd";
 import dayjs from "dayjs";
-import {
-  useGetStripeConfigQuery,
-  useCreatePaymentIntentMutation,
-} from "../../services/api/settings/stripePaymentSlice";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { useViewRvCampsiteQuery } from "../../services/api/pages/rvCampsitesSlice";
+import {
+  useBookingPaymentIntentMutation,
+  useCreatePaymentIntentMutation,
+  useGetStripeConfigQuery,
+} from "../../services/api/settings/stripePaymentSlice";
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -34,6 +35,10 @@ const CheckoutForm = ({ campsite, formData, onSuccess }) => {
     createPaymentIntent,
     { isLoading: paymentLoading, error: paymentError },
   ] = useCreatePaymentIntentMutation();
+
+  const [bookingPaymentIntent, { isLoading: bookingLoading }] =
+    useBookingPaymentIntentMutation();
+
   const stripe = useStripe();
   const elements = useElements();
   const [error, setError] = useState(null);
@@ -76,10 +81,7 @@ const CheckoutForm = ({ campsite, formData, onSuccess }) => {
         description: campsite.description,
         type: campsite.type,
         price: campsite.price,
-        cardNumber: "4242424242424242",
         totalPrice: totalAmount / 100,
-        cardExpiry: formData.cardExpiry || "04/25",
-        cardCVC: "123",
         paymentStatus: "pending",
         paymentId: "",
         paymentMethod: "card",
@@ -89,7 +91,7 @@ const CheckoutForm = ({ campsite, formData, onSuccess }) => {
 
       const { clientSecret } = await createPaymentIntent(paymentData).unwrap();
 
-      const result = await stripe.confirmCardPayment(clientSecret, {
+      const result = await stripe?.confirmCardPayment(clientSecret, {
         payment_method: {
           card: elements.getElement(CardElement),
           billing_details: {
@@ -100,17 +102,37 @@ const CheckoutForm = ({ campsite, formData, onSuccess }) => {
         },
       });
 
-      if (result.error) {
-        setError(result.error.message);
-      } else if (result.paymentIntent.status === "succeeded") {
+      if (result?.error) {
+        setError(result?.error.message);
+      } else if (result?.paymentIntent?.status === "succeeded") {
+        console.log(result, "result");
         onSuccess({
           ...paymentData,
-          paymentId: result.paymentIntent.id,
-          paymentStatus: "succeeded",
-          cardNumber: "**** **** **** 4242",
-          cardCVC: "***",
+          paymentId: result?.paymentIntent?.id,
+          paymentStatus: result?.paymentIntent?.status,
+          paymentMethod: result?.paymentIntent?.payment_method,
+          paymentAmount: result?.paymentIntent?.amount,
+          paymentDate: new Date().toDateString(),
         });
-        navigate("/booking-confirmation");
+
+        const bookingResponseData = {
+          ...paymentData,
+          paymentId: result?.paymentIntent?.id,
+          paymentMethod: result?.paymentIntent?.payment_method,
+          paymentStatus: result?.paymentIntent?.status,
+          paymentAmount: result?.paymentIntent?.amount,
+          paymentDate: new Date().toLocaleDateString(),
+        };
+
+        const bookingResponse = await bookingPaymentIntent(
+          bookingResponseData
+        ).unwrap();
+
+        if (bookingResponse?.success) {
+          navigate("/booking-confirmation", { state: bookingResponseData });
+        } else {
+          setError("An error occurred during booking processing");
+        }
       }
     } catch (err) {
       setError(
@@ -148,12 +170,16 @@ const CheckoutForm = ({ campsite, formData, onSuccess }) => {
       <button
         type="primary"
         htmlType="submit"
-        disabled={!stripe || !elements || processing || paymentLoading}
-        loading={processing || paymentLoading}
+        disabled={
+          !stripe || !elements || processing || paymentLoading || bookingLoading
+        }
+        loading={processing || paymentLoading || bookingLoading}
         block
         className="bg-yellow-500 w-full !mt-2 text-white px-8 py-3 font-medium hover:bg-yellow-600 transition-colors duration-200 border-2 border-yellow-500"
       >
-        {processing || paymentLoading ? "Processing..." : "Confirm Payment"}
+        {processing || paymentLoading || bookingLoading
+          ? "Processing..."
+          : "Confirm Payment"}
       </button>
     </form>
   );
@@ -170,7 +196,6 @@ const RVCheckout = () => {
     isLoading: campsiteLoading,
     isError,
   } = useViewRvCampsiteQuery({ id });
-  const navigate = useNavigate();
 
   const campsite = rvCampsitesDetails?.payload || {};
 
