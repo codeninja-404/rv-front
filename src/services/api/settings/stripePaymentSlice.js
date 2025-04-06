@@ -16,9 +16,21 @@ export const stripePaymentSlice = apiSlice.injectEndpoints({
         method: "POST",
         body: paymentData,
       }),
-      invalidatesTags: ["STRIPECONFIG"], // Optional: Invalidates config if needed
+      invalidatesTags: ["STRIPECONFIG"],
+    }),
+    bookingPaymentIntent: build.mutation({
+      query: (bookingData) => ({
+        url: `create-booking`,
+        method: "POST",
+        body: bookingData,
+      }),
+      invalidatesTags: ["STRIPECONFIG"],
     }),
   }),
 });
 
-export const { useGetStripeConfigQuery, useCreatePaymentIntentMutation } = stripePaymentSlice;
+export const {
+  useGetStripeConfigQuery,
+  useCreatePaymentIntentMutation,
+  useBookingPaymentIntentMutation,
+} = stripePaymentSlice;
