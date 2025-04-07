@@ -105,7 +105,6 @@ const CheckoutForm = ({ campsite, formData, onSuccess }) => {
       if (result?.error) {
         setError(result?.error.message);
       } else if (result?.paymentIntent?.status === "succeeded") {
-        console.log(result, "result");
         onSuccess({
           ...paymentData,
           paymentId: result?.paymentIntent?.id,
@@ -127,7 +126,6 @@ const CheckoutForm = ({ campsite, formData, onSuccess }) => {
         const bookingResponse = await bookingPaymentIntent(
           bookingResponseData
         ).unwrap();
-
         if (bookingResponse?.success) {
           navigate("/booking-confirmation", { state: bookingResponseData });
         } else {

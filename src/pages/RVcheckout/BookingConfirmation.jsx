@@ -4,7 +4,6 @@ import { Navigate, useLocation } from "react-router-dom";
 const BookingConfirmation = () => {
   const location = useLocation();
   const bookingDetails = location?.state;
-  console.log(bookingDetails, "bookingDetails");
 
   if (!bookingDetails) {
     return <Navigate to={"/"} replace />;
