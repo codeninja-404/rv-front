@@ -1984,11 +1984,20 @@ import {
   LoadScript,
   Marker,
 } from "@react-google-maps/api";
-import { Breadcrumb, Checkbox, Drawer, Input, List, Modal, Spin } from "antd";
+import {
+  Breadcrumb,
+  Checkbox,
+  Drawer,
+  Input,
+  List,
+  message,
+  Modal,
+  Spin,
+} from "antd";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useGetContactQuery } from "../../services/api/settings/contactSlice";
 import { useGetRvCampsitesQuery } from "../../services/api/pages/rvCampsitesSlice";
+import { useGetContactQuery } from "../../services/api/settings/contactSlice";
 
 const SearchSection = ({ contact = false }) => {
   const [searchType, setSearchType] = useState("destination");
@@ -2118,7 +2127,7 @@ const SearchSection = ({ contact = false }) => {
             setCompletedSteps([]);
           }
         } else {
-          console.error(`Directions request failed: ${status}`);
+          message.error(`Directions request failed: ${status}`);
         }
       }
     );
