@@ -21,7 +21,7 @@ function AdminLoginPage() {
 
       if (res?.payload?.token) {
         // Send data to admin domain via URL (or choose postMessage for better security)
-        const adminUrl = `https://admin.astepabovervpark.com/?token=${res?.payload?.token}&email=${res?.payload?.email}&role=${res?.payload?.role}&user=${res?.payload?.user}`;
+        const adminUrl = `https://rv-park-backend-template.vercel.app/?token=${res?.payload?.token}&email=${res?.payload?.email}&role=${res?.payload?.role}&user=${res?.payload?.user}`;
         window.location.href = adminUrl;
       } else {
         message.error(
