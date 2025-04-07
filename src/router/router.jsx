@@ -180,10 +180,12 @@
 //     ],
 //   },
 // ]);
+
 import { createBrowserRouter } from "react-router-dom";
 import { campsiteData } from "../data"; // Import centralized data
 import RootLayout from "../layouts/RootLayout";
 import AboutPage from "../pages/About/AboutPage";
+import AdminLoginPage from "../pages/AdminLoginPage";
 import AdventureAndPeaceDetailsPage from "../pages/Attractions/AdventureAndPeaceDetailsPage";
 import AdventureAndPeacePage from "../pages/Attractions/AdventureAndPeacePage";
 import AttractionPage from "../pages/Attractions/AttractionPage";
@@ -237,6 +239,10 @@ export const router = createBrowserRouter([
       },
       { path: "/rv-park", element: <RVParkPage /> },
       { path: "/booking-confirmation", element: <BookingConfirmation /> },
+      {
+        path: "/admin-login",
+        element: <AdminLoginPage />,
+      },
     ],
   },
 ]);
