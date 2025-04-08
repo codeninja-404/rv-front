@@ -2048,8 +2048,8 @@ const SearchSection = ({ contact = false }) => {
   };
 
   const center = {
-    lat: 36.6259,
-    lng: -93.6485,
+    lat: 36.6084,
+    lng: -93.617378,
   };
 
   useEffect(() => {
@@ -2569,7 +2569,7 @@ const SearchSection = ({ contact = false }) => {
                   </button>
                 </div>
               </div>
-              <div className="mt-3 text-white/80 text-sm">
+              {/* <div className="mt-3 text-white/80 text-sm">
                 <p>
                   Click on the map to add a marker. Drag markers to reposition
                   them. Click on a marker to remove it (user-added only).
@@ -2577,7 +2577,7 @@ const SearchSection = ({ contact = false }) => {
                 <p className="mt-1">
                   Explore RV campsites, local attractions, and adventure spots.
                 </p>
-              </div>
+              </div> */}
               {searchType === "roadtrip" && directionsSteps.length > 0 && (
                 <div className="mt-4">
                   <button
