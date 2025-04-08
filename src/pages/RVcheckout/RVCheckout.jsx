@@ -6,7 +6,7 @@ import {
   useStripe,
 } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
-import { Card, Col, DatePicker, Form, Input, Row, Select } from "antd";
+import { Card, Col, DatePicker, Form, Input, message, Row, Select } from "antd";
 import dayjs from "dayjs";
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -31,6 +31,7 @@ const vehicleTypeMap = {
 const CheckoutForm = ({ campsite, formData, onSuccess }) => {
   const { data: configData, isLoading: configLoading } =
     useGetStripeConfigQuery();
+
   const [
     createPaymentIntent,
     { isLoading: paymentLoading, error: paymentError },
@@ -65,7 +66,14 @@ const CheckoutForm = ({ campsite, formData, onSuccess }) => {
       if (totalAmount < 50) {
         throw new Error("The total amount must be at least $0.50 USD.");
       }
+      console.log(formData, "formData");
 
+      if (formData.numberOfGuests === "0" || !formData.numberOfGuests) {
+        message.info("Number of guests field is required!");
+        return;
+      }
+
+      // 4242 4242 4242 4242
       const paymentData = {
         name: formData.name,
         email: formData.email,
@@ -187,6 +195,7 @@ const RVCheckout = () => {
   const { id } = useParams();
   const [form] = Form.useForm();
   const [total, setTotal] = useState(0);
+  const [numberOfGuests, setNumberOfGuests] = useState("0");
   const { data: configData, isLoading: configLoading } =
     useGetStripeConfigQuery();
   const {
@@ -238,7 +247,11 @@ const RVCheckout = () => {
       checkOutDate: allValues.checkOutDate
         ? allValues.checkOutDate.format("YYYY-MM-DD")
         : null,
+      numberOfGuests: allValues?.numberOfGuests,
     };
+
+    setNumberOfGuests(allValues?.numberOfGuests || "0");
+
     updateTotal(formattedValues);
   };
 
@@ -380,6 +393,16 @@ const RVCheckout = () => {
                     {
                       required: true,
                       message: "Please enter number of guests",
+                    },
+                    {
+                      validator: (_, value) => {
+                        if (value === "0" || !value) {
+                          return Promise.reject(
+                            "Number of guests must be greater than 0"
+                          );
+                        }
+                        return Promise.resolve();
+                      },
                     },
                   ]}
                 >
