@@ -98,9 +98,11 @@ const AboutPage = () => {
               <p className="text-lg text-gray-300 leading-relaxed mb-8">
                 {aboutUsData?.description}
               </p>
-              <button className="bg-yellow-500 text-gray-900 px-8 py-3 font-medium hover:bg-yellow-400 transition-colors duration-300">
-                DISCOVER MORE
-              </button>
+              <NavLink to="/attractions">
+                <button className="bg-yellow-500 text-gray-900 px-8 py-3 font-medium hover:bg-yellow-400 transition-colors duration-300">
+                  DISCOVER MORE
+                </button>
+              </NavLink>
             </div>
             <div className="relative h-[400px] md:h-full max-h-[500px] overflow-hidden border-8 border-white">
               <img
