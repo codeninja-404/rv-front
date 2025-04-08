@@ -586,18 +586,13 @@ const HeroSlider = () => {
 
   const { data: campsiteData, isLoading: campsiteLoading } =
     useGetRvCampsitesQuery();
-  const { data: bannerSliderData, isLoading: bannerSliderLoading } =
-    useGetBannerSliderQuery();
+
   const { data: adventureData, isLoading: adventureLoading } =
     useGetAdventureAndPeaceQuery();
   const { data: attractionData, isLoading: attractionLoading } =
     useGetLocalAttractionsQuery();
 
-  const isLoading =
-    campsiteLoading ||
-    bannerSliderLoading ||
-    adventureLoading ||
-    attractionLoading;
+  const isLoading = campsiteLoading || adventureLoading || attractionLoading;
 
   const combinedData = [
     ...(campsiteData?.payload || []).map((item) => ({
@@ -731,9 +726,9 @@ const HeroSlider = () => {
                   <p className="text-sm md:text-base lg:text-lg text-white mb-4 max-w-md tracking-wide">
                     {slide.shortDescription}
                   </p>
-                  <p className="text-base md:text-lg text-white mb-8 max-w-md">
+                  {/* <p className="text-base md:text-lg text-white mb-8 max-w-md">
                     {slide.longDescription}
-                  </p>
+                  </p> */}
                   <button
                     onClick={() => handleCTAClick(slide.redirectPath)}
                     className="inline-block bg-yellow-500 hover:bg-yellow-600 text-white font-medium px-8 py-3 transition-all duration-300 hover:shadow-lg transform hover:-translate-y-0.5"
