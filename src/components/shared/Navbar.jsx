@@ -1,8 +1,23 @@
 import React, { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import Logo from "./Logo";
+import { useGetRvCampsitesQuery } from "../../services/api/pages/rvCampsitesSlice";
 
 const Navbar = () => {
+  const { data: campsiteData, isLoading: campsiteLoading } =
+    useGetRvCampsitesQuery();
+  const combinedData = [
+    ...(campsiteData?.payload || []).map((item) => ({
+      id: item._id,
+      title: item.title,
+      shortDescription: item.description?.substring(0, 100) + "...",
+      longDescription: item.description,
+      image: item.image || "/placeholder.svg",
+      type: "campsite",
+      redirectPath: `/reservation-details/${item._id}`,
+      cta: item.cta || "Book Now",
+    })),
+  ];
   const links = [
     { label: "Home", path: "/" },
     { label: "About", path: "/about" },
@@ -65,12 +80,16 @@ const Navbar = () => {
               </NavLink>
             ))}
           </div>
-          <NavLink
-            to="/book-now"
-            className="bg-yellow-500 text-white px-4 py-2  hover:bg-yellow-600"
-          >
-            Book Now
-          </NavLink>
+          {combinedData.map((item) => (
+            <NavLink
+              key={item.id}
+              to={item.redirectPath}
+              onClick={closeDrawer}
+              className="bg-yellow-500 text-white px-4 py-2 hover:bg-yellow-600"
+            >
+              {item.cta}
+            </NavLink>
+          ))}
         </div>
 
         {/* Mobile Menu Button */}
@@ -120,7 +139,7 @@ const Navbar = () => {
             </div>
             <button
               onClick={closeDrawer}
-              className="text-black focus:outline-none"
+              className="!text-black focus:outline-none"
             >
               <svg
                 className="w-6 h-6"
@@ -152,13 +171,16 @@ const Navbar = () => {
               {link.label}
             </NavLink>
           ))}
-          <NavLink
-            to="/book-now"
-            onClick={closeDrawer}
-            className="bg-yellow-500 text-black px-4 py-2  hover:bg-yellow-600"
-          >
-            Book Now
-          </NavLink>
+          {combinedData.map((item) => (
+            <NavLink
+              key={item.id}
+              to={item.redirectPath}
+              onClick={closeDrawer}
+              className="bg-yellow-500 text-black px-4 py-2 hover:bg-yellow-600"
+            >
+              {item.cta}
+            </NavLink>
+          ))}
         </div>
       </div>
     </nav>
