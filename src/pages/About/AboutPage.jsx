@@ -6,6 +6,8 @@ import {
   useGetOurJourneyQuery,
 } from "../../services/api/pages/ourJourneySlice";
 import { useGetWhyChooseUsQuery } from "../../services/api/pages/whyChooseUsSlice";
+import { useGetRvCampsitesQuery } from "../../services/api/pages/rvCampsitesSlice";
+import { NavLink } from "react-router-dom";
 
 const AboutPage = () => {
   const [isVisible, setIsVisible] = useState({
@@ -33,7 +35,20 @@ const AboutPage = () => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
+  const { data: campsiteData, isLoading: campsiteLoading } =
+    useGetRvCampsitesQuery();
+  const combinedData = [
+    ...(campsiteData?.payload || []).map((item) => ({
+      id: item._id,
+      title: item.title,
+      shortDescription: item.description?.substring(0, 100) + "...",
+      longDescription: item.description,
+      image: item.image || "/placeholder.svg",
+      type: "campsite",
+      redirectPath: `/reservation-details/${item._id}`,
+      cta: item.cta || "Book Now",
+    })),
+  ];
   const { data: aboutUs, isLoading: aboutUsLoading } = useGetAboutUsQuery();
   const aboutUsData = aboutUs?.payload[0];
 
@@ -290,9 +305,14 @@ const AboutPage = () => {
                   Join us for an unforgettable RV experience in nature's
                   paradise.
                 </p>
-                <button className="w-full bg-yellow-500 text-black px-6 py-4 text-lg font-bold hover:bg-yellow-400 transition-colors duration-300">
-                  BOOK NOW
-                </button>
+
+                {combinedData.map((item) => (
+                  <NavLink key={item.id} to={item.redirectPath}>
+                    <button className="w-full bg-yellow-500 text-black px-6 py-4 text-lg font-bold hover:bg-yellow-400 transition-colors duration-300">
+                      {item.cta}
+                    </button>
+                  </NavLink>
+                ))}
               </div>
             </div>
           </div>
