@@ -370,7 +370,7 @@ const RVParkPage = () => {
           </div>
 
           {/* Book Now Button */}
-          <div className="text-center">
+          {/* <div className="text-center">
             <button
               onClick={() =>
                 navigate(`/checkout/${rvCampsitesDetailsData._id}`)
@@ -379,7 +379,7 @@ const RVParkPage = () => {
             >
               Book Now
             </button>
-          </div>
+          </div> */}
         </div>
       ))}
 
