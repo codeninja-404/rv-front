@@ -192,14 +192,14 @@ const RVDetails = () => {
         </div>
 
         {/* Book Now Button */}
-        <div className="text-center">
+        {/* <div className="text-center">
           <button
             onClick={() => navigate(`/checkout/${rvCampsitesDetailsData._id}`)}
             className="bg-yellow-500 text-white px-8 py-3 font-medium hover:bg-yellow-600 transition-colors duration-200 border-2 border-yellow-500"
           >
             Book Now
           </button>
-        </div>
+        </div> */}
       </div>
 
       {/* Spot Details Modal */}
