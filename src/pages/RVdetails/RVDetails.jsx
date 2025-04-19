@@ -1,14 +1,38 @@
-import React from "react";
+import React, { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Modal, Row, Col, Card } from "antd";
 import { useViewRvCampsiteQuery } from "../../services/api/pages/rvCampsitesSlice";
+import { useGetLocalAttractionsQuery } from "../../services/api/pages/localAttractionsSlice";
 
 const RVDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [selectedSpot, setSelectedSpot] = useState(null);
 
   const { data: rvCampsitesDetails, isError } = useViewRvCampsiteQuery({ id });
+  const { data: localAttractions, isLoading: attractionsLoading } =
+    useGetLocalAttractionsQuery();
 
   const rvCampsitesDetailsData = rvCampsitesDetails?.payload;
+  const localAttractionData = localAttractions?.payload || [];
+
+  const handleBookSpot = (spot) => {
+    setSelectedSpot(spot);
+    setIsModalVisible(true);
+  };
+
+  const handleModalClose = () => {
+    setIsModalVisible(false);
+    setSelectedSpot(null);
+  };
+
+  const handleContinueBooking = () => {
+    setIsModalVisible(false);
+    navigate(`/checkout/${rvCampsitesDetailsData._id}`, {
+      state: { selectedSpot: selectedSpot._id },
+    });
+  };
 
   if (isError) {
     return <Navigate to={"/reservation"} replace />;
@@ -100,17 +124,6 @@ const RVDetails = () => {
             >
               View on Map
             </a>
-            {/* <h3 className="text-xl font-semibold text-gray-900 mb-2">
-              Proximity to Attractions
-            </h3>
-            <ul className="list-none text-gray-700 space-y-2">
-              {rvCampsitesDetailsData?.proximity?.map((proxi, index) => (
-                <li key={index} className="flex justify-between">
-                  <span>{proxi}</span>
-                </li>
-              ))}
-            </ul> */}
-
             <div>
               <h3 className="text-xl font-semibold text-gray-900 mb-2">
                 Proximity to Attractions
@@ -126,7 +139,42 @@ const RVDetails = () => {
             </div>
           </div>
         </div>
-
+        <div className="bg-white p-6 border-2 border-gray-300 shadow-md mb-12 h-fit">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4 border-b-2 border-yellow-500 pb-2">
+            Available Spots
+          </h2>
+          {attractionsLoading ? (
+            <p>Loading spots...</p>
+          ) : localAttractionData.length > 0 ? (
+            <Row gutter={[16, 16]}>
+              {localAttractionData.map((spot) => (
+                <Col xs={24} sm={12} key={spot._id}>
+                  <Card
+                    title={spot.title}
+                    style={{ border: "2px solid #d1d5db" }}
+                    headStyle={{ borderBottom: "2px solid #d1d5db" }}
+                    bodyStyle={{ padding: "16px" }}
+                  >
+                    <p className="text-gray-700 mb-2">
+                      <strong>Proximity:</strong> {spot.proximity[0]}
+                    </p>
+                    <p className="text-gray-700 mb-4">
+                      <strong>Description:</strong> {spot.description}
+                    </p>
+                    <button
+                      onClick={() => handleBookSpot(spot)}
+                      className="bg-yellow-500 text-white px-4 py-2 font-medium hover:bg-yellow-600 transition-colors duration-200 border-2 border-yellow-500 w-full"
+                    >
+                      Book Spot
+                    </button>
+                  </Card>
+                </Col>
+              ))}
+            </Row>
+          ) : (
+            <p>No spots available.</p>
+          )}
+        </div>
         {/* Additional Info */}
         <div className="bg-white p-6 border-2 border-gray-300 shadow-md mb-12 h-fit">
           <h2 className="text-2xl font-bold text-gray-900 mb-4 border-b-2 border-yellow-500 pb-2">
@@ -153,6 +201,51 @@ const RVDetails = () => {
           </button>
         </div>
       </div>
+
+      {/* Spot Details Modal */}
+      <Modal
+        title={selectedSpot?.title || "Spot Details"}
+        open={isModalVisible}
+        onCancel={handleModalClose}
+        footer={[
+          <button
+            key="cancel"
+            onClick={handleModalClose}
+            className="bg-gray-300 text-gray-800 px-4 py-2 font-medium hover:bg-gray-400 transition-colors duration-200 border-2 border-gray-300 mr-2"
+          >
+            Cancel
+          </button>,
+          <button
+            key="continue"
+            onClick={handleContinueBooking}
+            className="bg-yellow-500 text-white px-4 py-2 font-medium hover:bg-yellow-600 transition-colors duration-200 border-2 border-yellow-500"
+          >
+            Continue Booking
+          </button>,
+        ]}
+      >
+        {selectedSpot ? (
+          <div className="space-y-4">
+            <img
+              src={selectedSpot.image}
+              alt={selectedSpot.title}
+              className="w-full h-48 object-cover"
+            />
+            <p>
+              <strong>Description:</strong> {selectedSpot.description}
+            </p>
+            <p>
+              <strong>Proximity:</strong> {selectedSpot.proximity[0]}
+            </p>
+            <p>
+              <strong>Coordinates:</strong> Lat {selectedSpot.lat}, Lng{" "}
+              {selectedSpot.long}
+            </p>
+          </div>
+        ) : (
+          <p>No details available.</p>
+        )}
+      </Modal>
     </div>
   );
 };
