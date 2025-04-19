@@ -707,10 +707,12 @@ const RVParkPage = () => {
                           handleBookSpot(spot, rvCampsitesDetailsData._id)
                         }
                         disabled={
-                          !isSpotAvailable(spot, dateRange[0], dateRange[1])
+                          !isSpotAvailable(spot, dateRange[0], dateRange[1]) ||
+                          spot.isAvailable === 0
                         }
                         className={`bg-yellow-500 text-white px-4 py-2 font-medium hover:bg-yellow-600 transition-colors duration-200 border-2 border-yellow-500 w-full ${
-                          !isSpotAvailable(spot, dateRange[0], dateRange[1])
+                          !isSpotAvailable(spot, dateRange[0], dateRange[1]) ||
+                          spot.isAvailable === 0
                             ? "opacity-50 cursor-not-allowed"
                             : ""
                         }`}
@@ -743,7 +745,7 @@ const RVParkPage = () => {
           </div>
 
           {/* Book Now Button */}
-          <div className="text-center">
+          {/* <div className="text-center">
             <button
               onClick={() =>
                 navigate(`/checkout/${rvCampsitesDetailsData._id}`)
@@ -752,7 +754,7 @@ const RVParkPage = () => {
             >
               Book Now
             </button>
-          </div>
+          </div> */}
         </div>
       ))}
 
