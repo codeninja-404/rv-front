@@ -73,3 +73,7 @@ button {
 .swiper-slide {
   transition: all 0.3s ease;
 }
+.ant-modal-content,
+.ant-card {
+  @apply !rounded-none;
+}
