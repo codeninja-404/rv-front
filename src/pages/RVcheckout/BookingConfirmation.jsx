@@ -1,23 +1,22 @@
 import { CiCircleCheck } from "react-icons/ci";
 import { Navigate, useLocation } from "react-router-dom";
-import { useGetLocalAttractionsQuery } from "../../services/api/pages/localAttractionsSlice";
+import { useGetRvSpotsQuery } from "../../services/api/pages/rvSpotsSlice";
+import dayjs from "dayjs";
 
 const BookingConfirmation = () => {
   const location = useLocation();
   const bookingDetails = location?.state;
-  const { data: localAttraction, isLoading: attractionsLoading } =
-    useGetLocalAttractionsQuery();
-  const localAttractionData = localAttraction?.payload || [];
+  const { data: rvSpots, isLoading: spotsLoading } = useGetRvSpotsQuery();
+  const rvSpotsData = rvSpots?.payload || [];
 
   if (!bookingDetails) {
     return <Navigate to="/" replace />;
   }
 
-  if (attractionsLoading) {
+  if (spotsLoading) {
     return <div className="text-center py-10">Loading booking details...</div>;
   }
 
-  // Vehicle type mapping from RVCheckout
   const vehicleTypeMap = {
     motorhome: "Motorhome",
     "travel-trailer": "Travel Trailer",
@@ -25,11 +24,9 @@ const BookingConfirmation = () => {
     "camper-van": "Camper Van",
   };
 
-  // Get the spot name from the ID
   const selectedSpotName = bookingDetails?.selectedSpot
-    ? localAttractionData.find(
-        (spot) => spot._id === bookingDetails.selectedSpot
-      )?.title || "N/A"
+    ? rvSpotsData.find((spot) => spot._id === bookingDetails.selectedSpot)
+        ?.title || "N/A"
     : "N/A";
 
   return (
@@ -48,7 +45,6 @@ const BookingConfirmation = () => {
           </span>
           .
         </p>
-
         <div className="grid grid-cols-1 gap-6 text-sm bg-gray-50 p-6 border border-gray-200">
           <div className="space-y-4 bg-green-100 p-4 rounded-md">
             <h2 className="text-lg font-bold text-gray-900 border-b border-green-300 pb-2">
@@ -99,18 +95,20 @@ const BookingConfirmation = () => {
               <p>
                 <span className="font-semibold text-gray-800">Check-in:</span>{" "}
                 {bookingDetails?.checkInDate
-                  ? new Date(bookingDetails.checkInDate).toLocaleDateString()
+                  ? dayjs(bookingDetails.checkInDate).format("YYYY-MM-DD")
                   : "N/A"}
               </p>
               <p>
                 <span className="font-semibold text-gray-800">Check-out:</span>{" "}
                 {bookingDetails?.checkOutDate
-                  ? new Date(bookingDetails.checkOutDate).toLocaleDateString()
+                  ? dayjs(bookingDetails.checkOutDate).format("YYYY-MM-DD")
                   : "N/A"}
               </p>
               <p>
                 <span className="font-semibold text-gray-800">Total:</span> $
-                {bookingDetails?.totalPrice?.toFixed(2) || "0.00"}
+                {bookingDetails?.totalPrice
+                  ? bookingDetails.totalPrice.toFixed(2)
+                  : "0.00"}
               </p>
             </div>
             <p>
@@ -124,7 +122,6 @@ const BookingConfirmation = () => {
               {bookingDetails?.specialRequests || "None"}
             </p>
           </div>
-
           <div className="space-y-4">
             <h2 className="text-lg font-semibold text-gray-800 border-b border-gray-300 pb-2">
               Contact Information
@@ -142,7 +139,6 @@ const BookingConfirmation = () => {
               {bookingDetails?.phone || "N/A"}
             </p>
           </div>
-
           <div className="space-y-4 bg-yellow-100 p-4 rounded-md">
             <h2 className="text-lg font-bold text-gray-900 border-b border-yellow-300 pb-2">
               Payment Information
@@ -161,7 +157,9 @@ const BookingConfirmation = () => {
             </p>
             <p>
               <span className="font-semibold text-gray-800">Amount:</span> $
-              {(bookingDetails?.paymentAmount / 100)?.toFixed(2) || "0.00"}
+              {bookingDetails?.paymentAmount
+                ? (bookingDetails.paymentAmount / 100).toFixed(2)
+                : "0.00"}
             </p>
             <p>
               <span className="font-semibold text-gray-800">Date:</span>{" "}
@@ -169,7 +167,6 @@ const BookingConfirmation = () => {
             </p>
           </div>
         </div>
-
         <div className="mt-8 text-center">
           <a
             href="/"
