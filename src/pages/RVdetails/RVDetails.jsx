@@ -251,10 +251,10 @@
 // };
 
 // export default RVDetails;
+import { Card, Col, DatePicker, Modal, Row, Tag } from "antd";
+import dayjs from "dayjs";
 import React, { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { Modal, Row, Col, Card, DatePicker, Tag } from "antd";
-import dayjs from "dayjs";
 import { useViewRvCampsiteQuery } from "../../services/api/pages/rvCampsitesSlice";
 import { useGetRvSpotsQuery } from "../../services/api/pages/rvSpotsSlice";
 
@@ -459,14 +459,7 @@ const RVDetails = () => {
                     <p className="text-gray-700 mb-2">
                       <strong>Description:</strong> {spot.description}
                     </p>
-                    <p className="text-gray-700 mb-2">
-                      <strong>Availability Status:</strong>{" "}
-                      {spot.isAvailable ? "Available" : "Unavailable"}
-                    </p>
-                    <p className="text-gray-700 mb-2">
-                      <strong>Status:</strong>{" "}
-                      {spot.status === 1 ? "Active" : "Inactive"}
-                    </p>
+
                     <div className="text-gray-700 mb-2">
                       <strong>Available Dates:</strong>
                       <div className="mt-1 flex flex-wrap gap-2">
@@ -510,16 +503,7 @@ const RVDetails = () => {
                       onClick={() =>
                         handleBookSpot(spot, rvCampsitesDetailsData._id)
                       }
-                      disabled={
-                        !isSpotAvailable(spot, dateRange[0], dateRange[1]) ||
-                        spot.isAvailable === 0
-                      }
-                      className={`bg-yellow-500 text-white px-4 py-2 font-medium hover:bg-yellow-600 transition-colors duration-200 border-2 border-yellow-500 w-full ${
-                        !isSpotAvailable(spot, dateRange[0], dateRange[1]) ||
-                        spot.isAvailable === 0
-                          ? "opacity-50 cursor-not-allowed"
-                          : ""
-                      }`}
+                      className={`bg-yellow-500 text-white px-4 py-2 font-medium hover:bg-yellow-600 transition-colors duration-200 border-2 border-yellow-500 w-full `}
                     >
                       Book Spot
                     </button>
@@ -595,14 +579,7 @@ const RVDetails = () => {
             <p>
               <strong>Location:</strong> {selectedSpot.coordination}
             </p>
-            <p>
-              <strong>Availability Status:</strong>{" "}
-              {selectedSpot.isAvailable ? "Available" : "Unavailable"}
-            </p>
-            <p>
-              <strong>Status:</strong>{" "}
-              {selectedSpot.status === 1 ? "Active" : "Inactive"}
-            </p>
+
             <div>
               <strong>Available Dates:</strong>
               <div className="mt-1 flex flex-wrap gap-2">
