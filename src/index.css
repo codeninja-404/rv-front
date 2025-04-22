@@ -77,3 +77,7 @@ button {
 .ant-card {
   @apply !rounded-none;
 }
+.ant-picker-dropdown .ant-picker-header > button,
+.ant-picker-dropdown .ant-picker-header-view > button {
+  @apply !text-black;
+}
