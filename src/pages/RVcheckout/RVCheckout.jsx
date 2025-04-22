@@ -1,3 +1,11 @@
+import dayjs from "dayjs";
+import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
+import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
+
+// Extend dayjs with the required plugins
+dayjs.extend(isSameOrAfter);
+dayjs.extend(isSameOrBefore);
+
 import {
   CardElement,
   Elements,
@@ -16,16 +24,15 @@ import {
   Select,
   Spin,
 } from "antd";
-import dayjs from "dayjs";
 import React, { useEffect, useState } from "react";
-import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useViewRvCampsiteQuery } from "../../services/api/pages/rvCampsitesSlice";
+import { useGetRvSpotsQuery } from "../../services/api/pages/rvSpotsSlice";
 import {
   useBookingPaymentIntentMutation,
   useCreatePaymentIntentMutation,
   useGetStripeConfigQuery,
 } from "../../services/api/settings/stripePaymentSlice";
-import { useGetRvSpotsQuery } from "../../services/api/pages/rvSpotsSlice";
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -199,6 +206,14 @@ const CheckoutForm = ({ campsite, formData, onSuccess }) => {
     </form>
   );
 };
+const unavailableRanges = [
+  { start: dayjs("2025-04-25"), end: dayjs("2025-04-30") },
+];
+
+const availableRanges = [
+  { start: dayjs("2025-04-19"), end: dayjs("2025-04-24") },
+  { start: dayjs("2025-05-01"), end: dayjs("2099-12-31") },
+];
 
 const RVCheckout = () => {
   const { id } = useParams();
@@ -371,7 +386,9 @@ const RVCheckout = () => {
                     </Form.Item>
                   </Col>
                 </Row>
+
                 <Row gutter={16}>
+                  {/* Check-in Date */}
                   <Col span={12}>
                     <Form.Item
                       name="checkInDate"
@@ -385,40 +402,133 @@ const RVCheckout = () => {
                     >
                       <DatePicker
                         format="YYYY-MM-DD"
-                        disabledDate={(current) =>
-                          current && current < dayjs().startOf("day")
-                        }
                         className="w-full border"
+                        disabledDate={(current) => {
+                          const today = dayjs().startOf("day");
+                          return current < today; // Only disable past dates
+                        }}
+                        dateRender={(current) => {
+                          const isInUnavailable = unavailableRanges.some(
+                            ({ start, end }) =>
+                              current.isSameOrAfter(dayjs(start), "day") &&
+                              current.isSameOrBefore(dayjs(end), "day")
+                          );
+
+                          return (
+                            <div
+                              className={`ant-picker-cell-inner ${
+                                isInUnavailable
+                                  ? "bg-red-200 text-red-700 font-semibold"
+                                  : ""
+                              }`}
+                            >
+                              {current.date()}
+                            </div>
+                          );
+                        }}
+                        onChange={(date) => {
+                          const isInUnavailable = unavailableRanges.some(
+                            ({ start, end }) =>
+                              dayjs(date).isSameOrAfter(start, "day") &&
+                              dayjs(date).isSameOrBefore(end, "day")
+                          );
+
+                          const isInAvailable = availableRanges.some(
+                            ({ start, end }) =>
+                              dayjs(date).isSameOrAfter(start, "day") &&
+                              dayjs(date).isSameOrBefore(end, "day")
+                          );
+
+                          if (isInUnavailable || !isInAvailable) {
+                            message.warning(
+                              "This spot is unavailable for this date. Please book another date."
+                            );
+                            form.setFieldsValue({ checkInDate: null });
+                          }
+                        }}
                       />
                     </Form.Item>
                   </Col>
+
+                  {/* Check-out Date */}
                   <Col span={12}>
                     <Form.Item
                       name="checkOutDate"
                       label="Check-out Date"
+                      dependencies={["checkInDate"]}
                       rules={[
                         {
                           required: true,
                           message: "Please select check-out date",
                         },
                       ]}
-                      dependencies={["checkInDate"]}
                     >
                       <DatePicker
                         format="YYYY-MM-DD"
+                        className="w-full border"
                         disabledDate={(current) => {
+                          const today = dayjs().startOf("day");
                           const checkIn = form.getFieldValue("checkInDate");
+
                           return (
-                            current &&
-                            (current < dayjs().startOf("day") ||
-                              (checkIn && current <= checkIn))
+                            current < today ||
+                            (checkIn && current <= dayjs(checkIn, "YYYY-MM-DD"))
                           );
                         }}
-                        className="w-full border"
+                        dateRender={(current) => {
+                          const isInUnavailable = unavailableRanges.some(
+                            ({ start, end }) =>
+                              current.isSameOrAfter(dayjs(start), "day") &&
+                              current.isSameOrBefore(dayjs(end), "day")
+                          );
+
+                          return (
+                            <div
+                              className={`ant-picker-cell-inner ${
+                                isInUnavailable
+                                  ? "bg-red-200 text-red-700 font-semibold"
+                                  : ""
+                              }`}
+                            >
+                              {current.date()}
+                            </div>
+                          );
+                        }}
+                        onChange={(date) => {
+                          const checkIn = form.getFieldValue("checkInDate");
+
+                          const isBeforeOrEqualCheckIn =
+                            checkIn &&
+                            dayjs(date).isSameOrBefore(dayjs(checkIn), "day");
+
+                          const isInUnavailable = unavailableRanges.some(
+                            ({ start, end }) =>
+                              dayjs(date).isSameOrAfter(start, "day") &&
+                              dayjs(date).isSameOrBefore(end, "day")
+                          );
+
+                          const isInAvailable = availableRanges.some(
+                            ({ start, end }) =>
+                              dayjs(date).isSameOrAfter(start, "day") &&
+                              dayjs(date).isSameOrBefore(end, "day")
+                          );
+
+                          if (
+                            isBeforeOrEqualCheckIn ||
+                            isInUnavailable ||
+                            !isInAvailable
+                          ) {
+                            message.warning(
+                              "This spot is unavailable for this date. Please book another date."
+                            );
+                            form.setFieldsValue({ checkOutDate: null });
+                          }
+                        }}
                       />
                     </Form.Item>
                   </Col>
                 </Row>
+
                 <Form.Item
                   name="numberOfGuests"
                   label="Number of Guests"
