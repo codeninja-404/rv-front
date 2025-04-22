@@ -89,6 +89,28 @@ const CheckoutForm = ({ campsite, formData, onSuccess }) => {
         return;
       }
 
+      if (!formData.name) {
+        message.info("Name field is required!");
+        return;
+      }
+
+      if (!formData.email) {
+        message.info("Email field is required!");
+        return;
+      }
+      if (!formData.phone) {
+        message.info("Phone field is required!");
+        return;
+      }
+      if (!formData.checkInDate) {
+        message.info("Check-in date field is required!");
+        return;
+      }
+      if (!formData.checkOutDate) {
+        message.info("Check-out date field is required!");
+        return;
+      }
+
       const paymentData = {
         name: formData.name,
         email: formData.email,
@@ -224,6 +246,33 @@ const RVCheckout = () => {
 
   const campsite = rvCampsitesDetails?.payload || {};
   const rvSpotsData = rvSpots?.payload || [];
+
+  const [unavailableRanges, setUnavailableRanges] = useState([]);
+  const [availableRanges, setAvailableRanges] = useState([]);
+
+  const selectedSpotId = location.state?.selectedSpot;
+
+  useEffect(() => {
+    if (rvSpotsData.length > 0) {
+      const firstSpot = rvSpotsData.find(
+        (data) => data?._id === selectedSpotId
+      ); // Or pick a specific spot
+      const available = firstSpot.availability?.available.map(
+        ({ from, to }) => ({
+          start: dayjs(from),
+          end: to === "future" ? dayjs("2099-12-31") : dayjs(to),
+        })
+      );
+
+      const booked = firstSpot.availability?.booked.map(({ from, to }) => ({
+        start: dayjs(from),
+        end: dayjs(to),
+      }));
+
+      setAvailableRanges(available || []);
+      setUnavailableRanges(booked || []);
+    }
+  }, [rvSpotsData]);
 
   const initialData = {
     name: "",
