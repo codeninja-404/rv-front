@@ -1,10 +1,16 @@
+import { Col, DatePicker, Form, message, Row } from "antd";
 import dayjs from "dayjs";
+import isBetween from "dayjs/plugin/isBetween";
 import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
 import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
+import React, { useEffect, useState } from "react";
 
 // Extend dayjs with the required plugins
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
+dayjs.extend(isBetween);
+
+const { RangePicker } = DatePicker;
 
 import {
   CardElement,
@@ -13,18 +19,8 @@ import {
   useStripe,
 } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
-import {
-  Card,
-  Col,
-  DatePicker,
-  Form,
-  Input,
-  message,
-  Row,
-  Select,
-  Spin,
-} from "antd";
-import React, { useEffect, useState } from "react";
+import { Card, Input, Select, Spin } from "antd";
+
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useViewRvCampsiteQuery } from "../../services/api/pages/rvCampsitesSlice";
 import { useGetRvSpotsQuery } from "../../services/api/pages/rvSpotsSlice";
@@ -246,44 +242,77 @@ const RVCheckout = () => {
 
   const campsite = rvCampsitesDetails?.payload || {};
   const rvSpotsData = rvSpots?.payload || [];
-
-  const [unavailableRanges, setUnavailableRanges] = useState([]);
-  const [availableRanges, setAvailableRanges] = useState([]);
-
   const selectedSpotId = location.state?.selectedSpot;
 
+  const [unavailableRanges, setUnavailableRanges] = useState([]);
+
   useEffect(() => {
-    if (rvSpotsData.length > 0) {
-      const firstSpot = rvSpotsData.find(
-        (data) => data?._id === selectedSpotId
-      ); // Or pick a specific spot
-      const available = firstSpot.availability?.available.map(
-        ({ from, to }) => ({
-          start: dayjs(from),
-          end: to === "future" ? dayjs("2099-12-31") : dayjs(to),
-        })
-      );
+    if (!rvSpots?.payload?.length) return;
 
-      const booked = firstSpot.availability?.booked.map(({ from, to }) => ({
-        start: dayjs(from),
-        end: dayjs(to),
-      }));
+    const spot = rvSpots.payload.find((d) => d._id === selectedSpotId);
+    if (!spot?.availability) return;
 
-      setAvailableRanges(available || []);
-      setUnavailableRanges(booked || []);
+    const booked = spot.availability.booked.map(({ from, to }) => ({
+      start: dayjs(from),
+      end: dayjs(to),
+    }));
+
+    setUnavailableRanges(booked);
+  }, [rvSpots, selectedSpotId]);
+
+  // Utility function to check if two date ranges overlap
+  const isRangeOverlap = (start1, end1, start2, end2) => {
+    if (!start1 || !end1 || !start2 || !end2) return false;
+    // Allow checkOutDate to equal bookedStart and checkInDate to equal bookedEnd
+    return start1.isBefore(end2, "day") && start2.isBefore(end1, "day");
+  };
+
+  // Disable past and booked dates
+  const disabledDate = (current) => {
+    if (!current) return false;
+
+    const today = dayjs().startOf("day");
+    const isPast = current.isBefore(today, "day");
+    const isUnavailable = isInRangeList(current, unavailableRanges);
+
+    return isPast || isUnavailable;
+  };
+
+  const dateRender = (current) => {
+    const isBooked = isInRangeList(current, unavailableRanges);
+
+    const style = {};
+    if (isBooked) {
+      style.backgroundColor = "#ffa39e"; // Red
+      style.color = "#a8071a";
     }
-  }, [rvSpotsData]);
+
+    return (
+      <div className="ant-picker-cell-inner" style={style}>
+        {current.date()}
+      </div>
+    );
+  };
+
+  const isInRangeList = (date, ranges) =>
+    ranges.some(
+      ({ start, end }) =>
+        date.isSame(start, "day") ||
+        date.isSame(end, "day") ||
+        date.isBetween(start, end, "day", "[]")
+    );
 
   const initialData = {
     name: "",
     email: "",
     phone: "",
-    checkInDate: location.state?.checkInDate
-      ? dayjs(location.state.checkInDate)
-      : null,
-    checkOutDate: location.state?.checkOutDate
-      ? dayjs(location.state.checkOutDate)
-      : null,
+    dateRange:
+      location.state?.checkInDate && location.state?.checkOutDate
+        ? [
+            dayjs(location.state.checkInDate),
+            dayjs(location.state.checkOutDate),
+          ]
+        : null,
     numberOfGuests: null,
     RVVehicleType: "",
     vehicleLength: null,
@@ -293,8 +322,19 @@ const RVCheckout = () => {
 
   useEffect(() => {
     form.setFieldsValue(initialData);
-    setFormValues(initialData);
-    updateTotal(initialData);
+    setFormValues({
+      ...initialData,
+      checkInDate: initialData.dateRange
+        ? initialData.dateRange[0]?.format("YYYY-MM-DD")
+        : null,
+      checkOutDate: initialData.dateRange
+        ? initialData.dateRange[1]?.format("YYYY-MM-DD")
+        : null,
+    });
+    updateTotal({
+      checkInDate: initialData.dateRange ? initialData.dateRange[0] : null,
+      checkOutDate: initialData.dateRange ? initialData.dateRange[1] : null,
+    });
   }, [
     form,
     location.state?.selectedSpot,
@@ -303,7 +343,12 @@ const RVCheckout = () => {
   ]);
 
   const updateTotal = (values) => {
-    if (values.checkInDate && values.checkOutDate && campsite.price) {
+    if (
+      values.checkInDate &&
+      values.checkOutDate &&
+      campsite.price &&
+      dayjs(values.checkOutDate).isAfter(values.checkInDate, "day")
+    ) {
       const nights = Math.ceil(
         dayjs(values.checkOutDate).diff(dayjs(values.checkInDate), "day")
       );
@@ -321,15 +366,11 @@ const RVCheckout = () => {
   const onValuesChange = (_, allValues) => {
     const formattedValues = {
       ...allValues,
-      checkInDate: allValues.checkInDate
-        ? allValues.checkInDate.format("YYYY-MM-DD")
-        : initialData.checkInDate
-        ? initialData.checkInDate.format("YYYY-MM-DD")
+      checkInDate: allValues.dateRange?.[0]
+        ? allValues.dateRange[0].format("YYYY-MM-DD")
         : null,
-      checkOutDate: allValues.checkOutDate
-        ? allValues.checkOutDate.format("YYYY-MM-DD")
-        : initialData.checkOutDate
-        ? initialData.checkOutDate.format("YYYY-MM-DD")
+      checkOutDate: allValues.dateRange?.[1]
+        ? allValues.dateRange[1].format("YYYY-MM-DD")
         : null,
       numberOfGuests: allValues.numberOfGuests
         ? String(allValues.numberOfGuests)
@@ -428,147 +469,73 @@ const RVCheckout = () => {
                   </Col>
                 </Row>
 
-                <Row gutter={16}>
-                  {/* Check-in Date */}
-                  <Col span={12}>
-                    <Form.Item
-                      name="checkInDate"
-                      label="Check-in Date"
-                      rules={[
-                        {
-                          required: true,
-                          message: "Please select check-in date",
-                        },
-                      ]}
-                    >
-                      <DatePicker
-                        format="YYYY-MM-DD"
-                        className="w-full border"
-                        disabledDate={(current) => {
-                          const today = dayjs().startOf("day");
-                          return current < today; // Only disable past dates
-                        }}
-                        dateRender={(current) => {
-                          const isInUnavailable = unavailableRanges.some(
-                            ({ start, end }) =>
-                              current.isSameOrAfter(dayjs(start), "day") &&
-                              current.isSameOrBefore(dayjs(end), "day")
-                          );
+                <Form.Item
+                  name="dateRange"
+                  label="Check-in / Check-out Dates"
+                  rules={[
+                    {
+                      required: true,
+                      message: "Please select check-in and check-out dates",
+                    },
+                  ]}
+                >
+                  <RangePicker
+                    format="YYYY-MM-DD"
+                    className="w-full border"
+                    disabledDate={disabledDate}
+                    dateRender={dateRender}
+                    onChange={(dates) => {
+                      if (!dates) {
+                        form.setFieldsValue({ dateRange: null });
+                        return;
+                      }
 
-                          return (
-                            <div
-                              className={`ant-picker-cell-inner ${
-                                isInUnavailable
-                                  ? "bg-red-200 text-red-700 font-semibold"
-                                  : ""
-                              }`}
-                            >
-                              {current.date()}
-                            </div>
-                          );
-                        }}
-                        onChange={(date) => {
-                          const isInUnavailable = unavailableRanges.some(
-                            ({ start, end }) =>
-                              dayjs(date).isSameOrAfter(start, "day") &&
-                              dayjs(date).isSameOrBefore(end, "day")
-                          );
+                      const [checkInDate, checkOutDate] = dates;
+                      const today = dayjs().startOf("day");
 
-                          const isInAvailable = availableRanges.some(
-                            ({ start, end }) =>
-                              dayjs(date).isSameOrAfter(start, "day") &&
-                              dayjs(date).isSameOrBefore(end, "day")
-                          );
+                      // Check for past dates
+                      if (
+                        checkInDate.isBefore(today, "day") ||
+                        checkOutDate.isBefore(today, "day")
+                      ) {
+                        message.warning("You can't select dates in the past.");
+                        form.setFieldsValue({ dateRange: null });
+                        return;
+                      }
 
-                          if (isInUnavailable || !isInAvailable) {
-                            message.warning(
-                              "This spot is unavailable for this date. Please book another date."
-                            );
-                            form.setFieldsValue({ checkInDate: null });
-                          }
-                        }}
-                      />
-                    </Form.Item>
-                  </Col>
+                      // Check if check-out is after check-in
+                      if (checkOutDate.isSameOrBefore(checkInDate, "day")) {
+                        message.warning(
+                          "Check-out date must be after check-in date."
+                        );
+                        form.setFieldsValue({ dateRange: null });
+                        return;
+                      }
 
-                  {/* Check-out Date */}
-                  <Col span={12}>
-                    <Form.Item
-                      name="checkOutDate"
-                      label="Check-out Date"
-                      dependencies={["checkInDate"]}
-                      rules={[
-                        {
-                          required: true,
-                          message: "Please select check-out date",
-                        },
-                      ]}
-                    >
-                      <DatePicker
-                        format="YYYY-MM-DD"
-                        className="w-full border"
-                        disabledDate={(current) => {
-                          const today = dayjs().startOf("day");
-                          const checkIn = form.getFieldValue("checkInDate");
+                      // Check for overlap with booked ranges
+                      const overlappingRange = unavailableRanges.find(
+                        ({ start, end }) =>
+                          isRangeOverlap(checkInDate, checkOutDate, start, end)
+                      );
+                      if (overlappingRange) {
+                        message.warning(
+                          `Selected date range overlaps with a booked period from ${overlappingRange.start.format(
+                            "MMM D, YYYY"
+                          )} to ${overlappingRange.end.format(
+                            "MMM D, YYYY"
+                          )}. Try a range before ${overlappingRange.start.format(
+                            "MMM D, YYYY"
+                          )} or after ${overlappingRange.end.format(
+                            "MMM D, YYYY"
+                          )}.`
+                        );
+                        form.setFieldsValue({ dateRange: null });
+                        return;
+                      }
+                    }}
+                  />
+                </Form.Item>
 
-                          return (
-                            current < today ||
-                            (checkIn && current <= dayjs(checkIn, "YYYY-MM-DD"))
-                          );
-                        }}
-                        dateRender={(current) => {
-                          const isInUnavailable = unavailableRanges.some(
-                            ({ start, end }) =>
-                              current.isSameOrAfter(dayjs(start), "day") &&
-                              current.isSameOrBefore(dayjs(end), "day")
-                          );
-
-                          return (
-                            <div
-                              className={`ant-picker-cell-inner ${
-                                isInUnavailable
-                                  ? "bg-red-200 text-red-700 font-semibold"
-                                  : ""
-                              }`}
-                            >
-                              {current.date()}
-                            </div>
-                          );
-                        }}
-                        onChange={(date) => {
-                          const checkIn = form.getFieldValue("checkInDate");
-
-                          const isBeforeOrEqualCheckIn =
-                            checkIn &&
-                            dayjs(date).isSameOrBefore(dayjs(checkIn), "day");
-
-                          const isInUnavailable = unavailableRanges.some(
-                            ({ start, end }) =>
-                              dayjs(date).isSameOrAfter(start, "day") &&
-                              dayjs(date).isSameOrBefore(end, "day")
-                          );
-
-                          const isInAvailable = availableRanges.some(
-                            ({ start, end }) =>
-                              dayjs(date).isSameOrAfter(start, "day") &&
-                              dayjs(date).isSameOrBefore(end, "day")
-                          );
-
-                          if (
-                            isBeforeOrEqualCheckIn ||
-                            isInUnavailable ||
-                            !isInAvailable
-                          ) {
-                            message.warning(
-                              "This spot is unavailable for this date. Please book another date."
-                            );
-                            form.setFieldsValue({ checkOutDate: null });
-                          }
-                        }}
-                      />
-                    </Form.Item>
-                  </Col>
-                </Row>
                 <Form.Item
                   name="numberOfGuests"
                   label="Number of Guests"
