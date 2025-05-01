@@ -1,6 +1,5 @@
 import React from "react";
 import { Helmet } from "react-helmet-async";
-
 import SearchSection from "../../components/shared/SearchSection";
 import SubscribeSection from "../../components/shared/SubscribeSection";
 import Features from "./components/Features";
