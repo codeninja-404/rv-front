@@ -73,6 +73,15 @@ const siteConfigurationApiSlice = apiSlice.injectEndpoints({
       providesTags: ["SITECONFIGURATION"],
       // transformResponse: (response) => response?.payload[0],
     }),
+
+    getGtmGaConfiguration: build.query({
+      query: () => ({
+        url: `gtm-ga-config`,
+        method: "GET",
+      }),
+      providesTags: ["SITECONFIGURATION"],
+      // transformResponse: (response) => response?.payload[0],
+    }),
   }),
 });
 
@@ -85,4 +94,5 @@ export const {
   useGetRecentBookingsQuery,
   useGetAllBookingsQuery,
   useGetSeoConfigurationQuery,
+  useGetGtmGaConfigurationQuery,
 } = siteConfigurationApiSlice;
